@@ -1,0 +1,26 @@
+#!/bin/sh
+# Firewall (UFW) ligado de fábrica: bloqueia conexões de entrada, menos o que o Doors usa.
+# SSH ligado em todas as instalações (decisão D4).
+set -e
+ufw --force reset >/dev/null
+ufw default deny incoming
+ufw default allow outgoing
+# Pastas de rede (SMB): compartilhar entre máquinas e a Pasta do scanner
+ufw allow 137,138/udp comment 'Doors: pastas de rede (NetBIOS)'
+ufw allow 139,445/tcp comment 'Doors: pastas de rede (SMB)'
+ufw allow 3702/udp comment 'Doors: descoberta de rede Windows (WS-Discovery)'
+# Impressoras e scanners: descoberta na rede (mDNS) e impressão (IPP)
+ufw allow 5353/udp comment 'Doors: descoberta de impressoras e scanners (mDNS)'
+ufw allow 631 comment 'Doors: impressoras (IPP)'
+# SSH
+ufw allow 22/tcp comment 'Doors: SSH'
+# KDE Connect
+ufw allow 1714:1764/tcp comment 'Doors: KDE Connect'
+ufw allow 1714:1764/udp comment 'Doors: KDE Connect'
+# Acesso remoto: KRDP (3389) e xrdp (3390)
+ufw allow 3389:3390/tcp comment 'Doors: acesso remoto (RDP)'
+# Hotspot: o NetworkManager entrega IP e DNS aos aparelhos conectados
+ufw allow 67/udp comment 'Doors: hotspot (DHCP)'
+ufw allow 53 comment 'Doors: hotspot (DNS)'
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+systemctl enable ufw

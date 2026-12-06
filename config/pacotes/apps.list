@@ -1,0 +1,23 @@
+# Aplicativos de fábrica fora do KDE
+flatpak
+timeshift
+sublime-text
+calamares
+vlc
+# Codecs de fábrica (o VLC já traz os dele; estes servem para o resto do sistema).
+# Sem ubuntu-restricted-extras porque ele puxa as fontes da Microsoft, que são opcionais.
+libavcodec-extra
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+# Navegadores em .deb: Chrome (Google) e Firefox (Mozilla). O token do certificado não funciona bem no Flatpak.
+google-chrome-stable
+firefox
+# Impressoras e scanners (HP, multifuncionais de rede)
+cups
+hplip
+printer-driver-all
+sane-airscan
+# Acesso remoto pela sessão X11 (ponte até o KRDP sem ninguém logado)
+xrdp

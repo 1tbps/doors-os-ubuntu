@@ -1,0 +1,34 @@
+#!/bin/sh
+# Teclados de fábrica: ABNT2 e EUA internacional com teclas mortas
+set -e
+cat > /etc/default/keyboard <<'K'
+XKBMODEL="abnt2"
+XKBLAYOUT="br,us"
+XKBVARIANT=",intl"
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
+K
+
+# No KDE (Wayland) quem manda é o kxkbrc: ABNT2 primeiro (padrão), EUA internacional em segundo.
+mkdir -p /etc/xdg
+cat > /etc/xdg/kxkbrc <<'K'
+[Layout]
+Use=true
+LayoutList=br,us
+VariantList=,intl
+DisplayNames=ABNT2,EUA int
+Model=abnt2
+Options=grp:alt_shift_toggle
+ResetOldOptions=true
+K
+
+# ' + c = ç (e não ć) no EUA internacional, para todos os usuários novos.
+# Vale para apps Qt, GTK e Chrome/Firefox; testar também em Flatpak no Wayland.
+cat > /etc/skel/.XCompose <<'K'
+include "%L"
+<dead_acute> <c> : "ç" ccedilla
+<dead_acute> <C> : "Ç" Ccedilla
+<acute> <c> : "ç" ccedilla
+<acute> <C> : "Ç" Ccedilla
+K
+# Para usuários do AD (pasta criada pelo mkhomedir a partir do /etc/skel) vale o mesmo arquivo.

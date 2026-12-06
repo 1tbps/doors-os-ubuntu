@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o Doors OS
+Comment=Instala o Doors OS neste computador
+Exec=doors-instalador
+Icon=calamares
+Terminal=false
+Categories=System;

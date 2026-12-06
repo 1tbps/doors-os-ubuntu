@@ -1,0 +1,33 @@
+# Sistema base e boot (Secure Boot pelo shim e GRUB assinados do Ubuntu)
+ubuntu-minimal
+ubuntu-standard
+linux-generic
+casper
+shim-signed
+grub-efi-amd64-signed
+grub-efi-amd64
+mokutil
+os-prober
+btrfs-progs
+zram-tools
+network-manager
+dnsmasq-base
+language-pack-pt
+language-pack-kde-pt
+locales
+keyboard-configuration
+cups
+bluez
+pipewire-audio
+ufw
+openssh-server
+# Instalador e sessão ao vivo
+calamares
+kdialog
+pkexec
+xdg-user-dirs
+plymouth-theme-breeze
+# Fontes
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu-core

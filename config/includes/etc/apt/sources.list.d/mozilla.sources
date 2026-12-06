@@ -1,0 +1,6 @@
+# Firefox em .deb do repositório oficial da Mozilla (o firefox do Ubuntu é só um atalho para o Snap).
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: mozilla
+Components: main
+Signed-By: /usr/share/keyrings/packages.mozilla.org.asc

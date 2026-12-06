@@ -1,0 +1,7 @@
+#!/bin/sh
+# Doors OS: abre o instalador na sessão ao vivo.
+# Antes, sorteia o nome do computador DOORS-XXXX (até 15 caracteres, limite do AD).
+conf=/etc/calamares/modules/users.conf
+nome="DOORS-$(tr -dc 'A-Z0-9' </dev/urandom | head -c 4)"
+sudo sed -i "s/template: \"DOORS-[A-Z0-9X]*\"/template: \"$nome\"/" "$conf"
+exec sudo -E calamares "$@"

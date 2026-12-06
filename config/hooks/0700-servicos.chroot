@@ -1,0 +1,27 @@
+#!/bin/sh
+# Serviços ligados de fábrica e tela de login do KDE
+set -e
+echo /usr/bin/sddm > /etc/X11/default-display-manager
+systemctl enable sddm NetworkManager cups bluetooth ufw ssh zramswap 2>/dev/null || true
+systemctl set-default graphical.target
+# Sessão Plasma (Wayland) como padrão na tela de login
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-doors.conf <<'K'
+[Theme]
+Current=breeze
+[Users]
+RememberLastSession=true
+K
+# xrdp: porta 3390 (a 3389 fica para o acesso remoto do KDE) e sessão Plasma X11
+if [ -f /etc/xrdp/xrdp.ini ]; then
+  sed -i 's/^port=3389$/port=3390/' /etc/xrdp/xrdp.ini
+  cat > /etc/xrdp/startwm.sh <<'K'
+#!/bin/sh
+# Doors OS: acesso remoto pelo xrdp abre o Plasma na sessão X11
+[ -r /etc/profile ] && . /etc/profile
+unset DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR
+exec dbus-run-session -- startplasma-x11
+K
+  chmod +x /etc/xrdp/startwm.sh
+  systemctl enable xrdp 2>/dev/null || true
+fi

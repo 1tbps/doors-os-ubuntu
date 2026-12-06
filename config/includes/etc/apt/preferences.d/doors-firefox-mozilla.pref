@@ -1,0 +1,8 @@
+# Firefox sempre da Mozilla, nunca o pacote de transição para Snap do Ubuntu.
+Package: firefox*
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+
+Package: firefox*
+Pin: release o=Ubuntu
+Pin-Priority: -1

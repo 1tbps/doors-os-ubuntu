@@ -1,0 +1,9 @@
+#!/bin/sh
+# Sem relatórios automáticos do Ubuntu e do KDE
+set -e
+for p in ubuntu-report popularity-contest apport apport-symptoms whoopsie; do dpkg -s $p >/dev/null 2>&1 && apt-get purge -y $p || true; done
+mkdir -p /etc/xdg
+cat > /etc/xdg/PlasmaUserFeedback <<'K'
+[Global]
+FeedbackLevel=0
+K

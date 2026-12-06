@@ -1,0 +1,29 @@
+#!/bin/sh
+# Doors OS: ícones da área de trabalho no primeiro login de cada usuário (local ou do AD),
+# como no Windows: Este computador, Lixeira, pasta do usuário, Chrome e Firefox.
+marca="${XDG_CONFIG_HOME:-$HOME/.config}/doors/area-de-trabalho-pronta"
+[ -e "$marca" ] && exit 0
+xdg-user-dirs-update 2>/dev/null
+dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -n "$dir" ] || dir="$HOME/Área de trabalho"
+mkdir -p "$dir"
+link() { # nome, Name=, Icon=, URL
+  cat > "$dir/$1.desktop" <<D
+[Desktop Entry]
+Type=Link
+Name=$2
+Icon=$3
+URL=$4
+D
+  chmod +x "$dir/$1.desktop"
+}
+link este-computador "Este computador" computer "remote:/"
+link lixeira "Lixeira" user-trash "trash:/"
+link pasta-pessoal "$(id -un)" user-home "file://$HOME"
+for app in google-chrome firefox; do
+  [ -f "/usr/share/applications/$app.desktop" ] && cp "/usr/share/applications/$app.desktop" "$dir/" && chmod +x "$dir/$app.desktop"
+done
+# Na sessão ao vivo (pendrive), o atalho do instalador
+if grep -qw 'boot=casper' /proc/cmdline 2>/dev/null; then
+  cp /usr/share/applications/doors-instalador.desktop "$dir/" && chmod +x "$dir/doors-instalador.desktop"
+fi
+mkdir -p "$(dirname "$marca")"; touch "$marca"

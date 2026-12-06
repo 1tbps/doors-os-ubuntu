@@ -1,0 +1,78 @@
+# Monta a ISO do Doors OS nos computadores do GitHub e publica na página de Releases.
+# Para rodar: aba Actions > Montar ISO > Run workflow (dá para fazer pelo celular).
+name: Montar ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ claude/arco-dev1 ]
+    paths: [ "config/**", "scripts/**", "builder/**", ".github/workflows/montar-iso.yml" ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: montar-iso
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af >/dev/null
+          df -h / /mnt
+
+      - name: Ambiente de build
+        run: docker build -t doors-ubuntu-builder builder
+
+      - name: Montar a ISO
+        run: |
+          sudo mkdir -p /mnt/doors/build /mnt/doors/isos && sudo chown "$USER" /mnt/doors/isos
+          docker run --rm --privileged \
+            -v "$PWD":/doors/repo:ro -v /mnt/doors/build:/doors/build -v /mnt/doors/isos:/doors/isos \
+            doors-ubuntu-builder bash /doors/repo/scripts/build.sh 2>&1 | tee /mnt/doors/isos/build.log
+          sudo chown -R "$USER" /mnt/doors/isos
+
+      - name: Dividir em partes de até 1,9 GB (limite de 2 GB do GitHub)
+        run: |
+          cd /mnt/doors/isos
+          iso=$(ls *.iso); echo "ISO=$iso" >> "$GITHUB_ENV"
+          split -b 1900M -d -a 1 "$iso" "$iso.parte"
+          ls -lh
+
+      - name: Publicar na Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . config/doors.env
+          base=${DOORS_VERSION%%~*}; dev=""
+          case "$DOORS_VERSION" in *~dev*) dev=" dev ${DOORS_VERSION##*~dev}" ;; esac
+          tag="v${DOORS_VERSION//\~/-}"
+          titulo="Doors OS $base $DOORS_CODENAME$dev"
+          cd /mnt/doors/isos
+          cat > notas.md <<N
+          ISO de teste: **$titulo** (base Ubuntu $UBUNTU_VERSION), montada em $(date -u +%d/%m/%Y).
+
+          A ISO está dividida em partes por causa do limite de 2 GB do GitHub. Baixe todas as partes e junte:
+
+          - **Mac ou Linux** (no Terminal, na pasta dos arquivos): \`cat $ISO.parte* > $ISO\`
+          - **Windows** (no Prompt de Comando): \`copy /b $ISO.parte0 + $ISO.parte1 $ISO\` (inclua todas as partes, em ordem)
+
+          Para conferir: \`shasum -a 256 $ISO\` deve dar o mesmo valor do arquivo \`.sha256\`.
+          N
+          gh release delete "$tag" --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "$titulo" --notes-file notas.md "$ISO".parte* "$ISO.sha256" build.log
+
+      - name: Guardar o registro se falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registro-do-build
+          path: /mnt/doors/isos/build.log
