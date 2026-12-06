@@ -78,8 +78,7 @@ cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem cop
 sed -i "s/@VERSION@/$BASE $DOORS_CODENAME$DEV/g" "$CH/etc/calamares/branding/doors/branding.desc"
 
 # garantia: nada do sistema pode ficar com outro dono (o sudo se recusa a funcionar)
-chown root:root "$CH" "$CH/etc" "$CH/usr" "$CH/usr/bin" "$CH/usr/lib" "$CH/usr/share"
-find "$CH/etc" "$CH/usr" -xdev ! -user root -exec chown root:root {} + 2>/dev/null || true
+chown root:root "$CH" "$CH/etc" "$CH/usr" "$CH/usr/bin" "$CH/usr/lib" "$CH/usr/share" "$CH/etc/xdg" "$CH/etc/calamares"
 
 etapa "5. Hooks"
 for h in "$R"/config/hooks/*.chroot; do
