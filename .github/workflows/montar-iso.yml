@@ -32,7 +32,9 @@ jobs:
         run: docker build -t doors-ubuntu-builder builder
 
       - name: Montar a ISO
+        shell: bash
         run: |
+          set -o pipefail
           sudo mkdir -p /mnt/doors/build /mnt/doors/isos && sudo chown "$USER" /mnt/doors/isos
           docker run --rm --privileged \
             -v "$PWD":/doors/repo:ro -v /mnt/doors/build:/doors/build -v /mnt/doors/isos:/doors/isos \

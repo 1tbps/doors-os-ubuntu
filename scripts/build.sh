@@ -21,7 +21,8 @@ desmontar() { for m in dev/pts dev proc sys run; do umount -l "$CH/$m" 2>/dev/nu
 
 etapa "1. Sistema base (Ubuntu $UBUNTU_VERSION, $UBUNTU_SUITE)"
 desmontar
-rm -rf "$W"; mkdir -p "$CH" "$IMG" "$OUT"
+mkdir -p "$W"; find "$W" -mindepth 1 -maxdepth 1 -exec rm -rf {} +   # $W pode ser um volume montado
+mkdir -p "$CH" "$IMG" "$OUT"
 script=/usr/share/debootstrap/scripts/$UBUNTU_SUITE
 [ -e "$script" ] || script=/usr/share/debootstrap/scripts/gutsy   # codinome novo que o debootstrap ainda não conhece
 debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse \
