@@ -37,6 +37,6 @@ ramo `claude/arco-dev1` também monta uma ISO nova.
 scripts/builder.sh
 ```
 
-A ISO pronta fica em `~/doors-ubuntu-isos`.
+A ISO pronta fica em `~/Projetos/doors-os-ubuntu-isos`.
 
 **Testar:** máquina virtual no UTM com UEFI e Secure Boot (a ISO só dá boot em UEFI).

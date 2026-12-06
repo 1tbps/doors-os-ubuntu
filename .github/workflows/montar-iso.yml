@@ -63,7 +63,7 @@ jobs:
 
           A ISO está dividida em partes por causa do limite de 2 GB do GitHub. Baixe todas as partes e junte:
 
-          - **Mac ou Linux** (no Terminal, na pasta dos arquivos): \`cat $ISO.parte* > $ISO\`
+          - **Mac ou Linux** (no Terminal; no Mac do Fernando, baixe para ~/Projetos): \`cat $ISO.parte* > $ISO\`
           - **Windows** (no Prompt de Comando): \`copy /b $ISO.parte0 + $ISO.parte1 $ISO\` (inclua todas as partes, em ordem)
 
           Para conferir: \`shasum -a 256 $ISO\` deve dar o mesmo valor do arquivo \`.sha256\`.

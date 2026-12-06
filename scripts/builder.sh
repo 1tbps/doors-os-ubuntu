@@ -4,12 +4,12 @@
 #   scripts/builder.sh            monta a ISO (leva uns 40 minutos na primeira vez)
 #   scripts/builder.sh shell      abre um terminal dentro do ambiente de build
 #
-# A ISO pronta aparece em ~/doors-ubuntu-isos (mude com DOORS_ISOS=/outra/pasta).
+# A ISO pronta aparece em ~/Projetos/doors-os-ubuntu-isos (mude com DOORS_ISOS=/outra/pasta).
 # O sistema em construção fica num volume do Docker, não numa pasta do Mac: as pastas
 # compartilhadas do Mac não aceitam os arquivos especiais de um sistema Linux.
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-ISOS=${DOORS_ISOS:-$HOME/doors-ubuntu-isos}
+ISOS=${DOORS_ISOS:-$HOME/Projetos/doors-os-ubuntu-isos}
 IMG=doors-ubuntu-builder
 mkdir -p "$ISOS"
 docker build --platform linux/amd64 -t "$IMG" "$REPO/builder"
