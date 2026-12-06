@@ -26,7 +26,8 @@ mkdir -p "$CH" "$IMG" "$OUT"
 script=/usr/share/debootstrap/scripts/$UBUNTU_SUITE
 [ -e "$script" ] || script=/usr/share/debootstrap/scripts/gutsy   # codinome novo que o debootstrap ainda não conhece
 debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse \
-  "$UBUNTU_SUITE" "$CH" "$UBUNTU_MIRROR" "$script"
+  "$UBUNTU_SUITE" "$CH" "$UBUNTU_MIRROR" "$script" \
+  || { echo "--- debootstrap.log ---"; tail -60 "$CH/debootstrap/debootstrap.log"; exit 1; }
 cat > "$CH/etc/apt/sources.list.d/ubuntu.sources" <<S
 Types: deb
 URIs: $UBUNTU_MIRROR
