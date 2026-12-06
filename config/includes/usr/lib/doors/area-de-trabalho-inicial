@@ -25,5 +25,12 @@ done
 # Na sessão ao vivo (pendrive), o atalho do instalador
 if grep -qw 'boot=casper' /proc/cmdline 2>/dev/null; then
   cp /usr/share/applications/doors-instalador.desktop "$dir/" && chmod +x "$dir/doors-instalador.desktop"
+  # e um papel de parede do Doors diferente a cada vez que liga pelo pendrive
+  img=$(ls /usr/share/wallpapers/Doors*/contents/images/*.jpg 2>/dev/null | shuf -n 1)
+  if [ -n "$img" ]; then
+    ( for i in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 3; plasma-apply-wallpaperimage "$img" >/dev/null 2>&1 && break
+      done ) &
+  fi
 fi
 mkdir -p "$(dirname "$marca")"; touch "$marca"
