@@ -23,6 +23,10 @@ etapa "1. Sistema base (Ubuntu $UBUNTU_VERSION, $UBUNTU_SUITE)"
 desmontar
 mkdir -p "$W"; find "$W" -mindepth 1 -maxdepth 1 -exec rm -rf {} +   # $W pode ser um volume montado
 mkdir -p "$CH" "$IMG" "$OUT"
+# Dentro do Docker o debootstrap troca o /proc do sistema novo por um atalho para o /proc de
+# fora, que vira um laço dentro do chroot e derruba o rust-coreutils do Ubuntu 26.10.
+# O container roda privilegiado e consegue montar /proc de verdade, então desligamos a detecção.
+rm -f /.dockerenv
 script=/usr/share/debootstrap/scripts/$UBUNTU_SUITE
 [ -e "$script" ] || script=/usr/share/debootstrap/scripts/gutsy   # codinome novo que o debootstrap ainda não conhece
 debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse \
