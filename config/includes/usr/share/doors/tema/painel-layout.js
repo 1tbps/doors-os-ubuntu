@@ -24,4 +24,4 @@ painel.addWidget("org.kde.plasma.showdesktop");
 var mesa = desktops()[0];
 mesa.wallpaperPlugin = "org.kde.image";
 mesa.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-mesa.writeConfig("Image", "file:///usr/share/wallpapers/Doors-ColinaEnsolarada/");
+mesa.writeConfig("Image", "file:///usr/share/wallpapers/DoorsColina/");
