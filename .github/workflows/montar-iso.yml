@@ -5,7 +5,7 @@ name: Montar ISO
 on:
   workflow_dispatch:
   push:
-    branches: [ claude/arco-dev1 ]
+    branches: [ main, claude/arco-dev1 ]
     paths: [ "config/**", "scripts/**", "builder/**", ".github/workflows/montar-iso.yml" ]
 
 permissions:

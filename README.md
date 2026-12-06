@@ -29,7 +29,7 @@ As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 **Pelo GitHub (de qualquer lugar, até pelo celular):** aba **Actions** > **Montar ISO** >
 **Run workflow**. Uns 40 minutos depois a ISO aparece em **Releases**, dividida em partes de
 até 1,9 GB (as instruções para juntar estão na própria Release). Cada envio de mudança no
-ramo `claude/arco-dev1` também monta uma ISO nova.
+ramo `main` também monta uma ISO nova (para não montar, escreva [skip ci] na mensagem).
 
 **No Mac (Docker Desktop):** no Terminal, dentro da pasta do repositório:
 
