@@ -69,7 +69,7 @@ jobs:
           Para conferir: \`shasum -a 256 $ISO\` deve dar o mesmo valor do arquivo \`.sha256\`.
           N
           gh release delete "$tag" --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "$titulo" --notes-file notas.md "$ISO".parte* "$ISO.sha256" build.log
 
       - name: Guardar o registro se falhar
