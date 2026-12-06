@@ -23,6 +23,13 @@ ufw
 openssh-server
 # Instalador e sessão ao vivo
 calamares
+# o que o Calamares precisa e não vem com --no-install-recommends
+squashfs-tools
+python3-yaml
+qml6-module-qtquick
+qml6-module-qtquick-window
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
 kdialog
 pkexec
 xdg-user-dirs

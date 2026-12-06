@@ -16,7 +16,7 @@ cat > /etc/xdg/kxkbrc <<'K'
 Use=true
 LayoutList=br,us
 VariantList=,intl
-DisplayNames=ABNT2,EUA int
+DisplayNames=PT,US
 Model=abnt2
 Options=grp:alt_shift_toggle
 ResetOldOptions=true
