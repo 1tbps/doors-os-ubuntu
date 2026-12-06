@@ -64,6 +64,7 @@ wget -qO "$CH/usr/share/keyrings/packages.mozilla.org.asc" https://packages.mozi
 etapa "3. Pacotes"
 no_chroot apt-get update
 no_chroot apt-get install -y ca-certificates
+no_chroot apt-get update   # de novo: os repositórios HTTPS (Sublime, Chrome, Firefox) só leem com os certificados instalados
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$R"/config/pacotes/kde.list "$R"/config/pacotes/apps.list)
 for p in $(lista "$R/config/pacotes/remover.list"); do
   no_chroot dpkg -s "$p" >/dev/null 2>&1 && no_chroot apt-get purge -y "$p" || true
