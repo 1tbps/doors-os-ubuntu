@@ -55,7 +55,7 @@ printf '#!/bin/sh\nexit 101\n' > "$CH/usr/sbin/policy-rc.d"; chmod +x "$CH/usr/s
 echo "doors" > "$CH/etc/hostname"
 
 etapa "2. Repositórios extras (Sublime, Chrome, Firefox) e bloqueio do Snap"
-cp -a "$R/config/includes/etc/apt/." "$CH/etc/apt/"
+cp -r --preserve=mode,timestamps,links "$R/config/includes/etc/apt/." "$CH/etc/apt/"
 mkdir -p "$CH/etc/apt/keyrings" "$CH/usr/share/keyrings"
 wget -qO "$CH/etc/apt/keyrings/sublimehq-pub.asc" https://download.sublimetext.com/sublimehq-pub.gpg
 wget -qO- https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor > "$CH/usr/share/keyrings/google-chrome.gpg"
@@ -74,8 +74,12 @@ no_chroot apt-get autoremove -y --purge
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
-cp -a "$R/config/includes/." "$CH/"
+cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
 sed -i "s/@VERSION@/$BASE $DOORS_CODENAME$DEV/g" "$CH/etc/calamares/branding/doors/branding.desc"
+
+# garantia: nada do sistema pode ficar com outro dono (o sudo se recusa a funcionar)
+chown root:root "$CH" "$CH/etc" "$CH/usr" "$CH/usr/bin" "$CH/usr/lib" "$CH/usr/share"
+find "$CH/etc" "$CH/usr" -xdev ! -user root -exec chown root:root {} + 2>/dev/null || true
 
 etapa "5. Hooks"
 for h in "$R"/config/hooks/*.chroot; do

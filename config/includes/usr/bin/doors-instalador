@@ -4,4 +4,10 @@
 conf=/etc/calamares/modules/users.conf
 nome="DOORS-$(tr -dc 'A-Z0-9' </dev/urandom | head -c 4)"
 sudo sed -i "s/template: \"DOORS-[A-Z0-9X]*\"/template: \"$nome\"/" "$conf"
-exec sudo -E calamares "$@"
+# O sudo do Ubuntu 26.10 (sudo-rs) não aceita -E: passamos só o necessário para abrir
+# a janela na sessão gráfica (Wayland ou X11).
+exec sudo env \
+  WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+  DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_SESSION_TYPE="$XDG_SESSION_TYPE" \
+  LANG="${LANG:-pt_BR.UTF-8}" \
+  calamares "$@"
