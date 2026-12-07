@@ -1,0 +1,8 @@
+// Doors OS: na sessão remota (xrdp) o KDE pede a senha de administrador só para criar o perfil
+// de cor da tela virtual ("Autenticação necessária para criar um dispositivo de cor").
+// Libera essas ações do colord para quem está logado, local ou remoto (usuários do domínio também).
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.color-manager.") === 0) {
+        return polkit.Result.YES;
+    }
+});

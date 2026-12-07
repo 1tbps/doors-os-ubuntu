@@ -76,8 +76,16 @@ rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
 deb=$("$R/scripts/empacotar-digitacao.sh" "$CH/tmp/doors-debs")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 # Entrar no domínio e Pasta do scanner: também vêm instalados (desligados até serem usados)
-deb=$("$R/scripts/empacotar-raiz.sh" doors-corporativo "$CH/tmp/doors-debs" "$DOORS_VERSION")
-no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+# e os outros pacotes do Doors (packages/<nome>/raiz + DEBIAN)
+for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede; do
+  deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
+  no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+done
+# Cantos arredondados e contorno colorido (efeito do KWin): compilado aqui contra o KWin desta
+# versão do Ubuntu. Se a compilação falhar, a ISO sai sem o efeito (aviso no log) em vez de parar.
+if ! "$R/scripts/compilar-cantos.sh" "$CH" "$CH/tmp/doors-debs" "$DOORS_VERSION"; then
+  echo "AVISO: doors-kwin-cantos não compilou; a ISO vai sem cantos arredondados" >&2
+fi
 rm -rf "$CH/tmp/doors-debs"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
