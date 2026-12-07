@@ -137,3 +137,6 @@ xkb-data
 xsettingsd
 zip
 ubuntu-drivers-common
+qml6-module-qtquick-effects
+qml6-module-org-kde-plasma-plasma5support
+libplasma5support-data

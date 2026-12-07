@@ -2,7 +2,7 @@
 # Serviços ligados de fábrica e tela de login do KDE
 set -e
 echo /usr/bin/sddm > /etc/X11/default-display-manager
-systemctl enable sddm NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved avahi-daemon 2>/dev/null || true
+systemctl enable sddm NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved avahi-daemon doors-info-maquina-serie 2>/dev/null || true
 systemctl set-default graphical.target
 # Sessão Plasma (Wayland) como padrão na tela de login
 mkdir -p /etc/sddm.conf.d

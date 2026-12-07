@@ -117,6 +117,7 @@ no_chroot apt-get clean
 rm -f "$CH/usr/sbin/policy-rc.d"
 rm -rf "$CH"/tmp/* "$CH"/var/lib/apt/lists/* "$CH"/var/cache/apt/*.bin "$CH"/var/log/*.log
 : > "$CH/etc/machine-id"; rm -f "$CH/var/lib/dbus/machine-id"
+rm -f "$CH"/etc/ssh/ssh_host_*   # cada computador gera as suas chaves do SSH
 ln -sf ../run/systemd/resolve/stub-resolv.conf "$CH/etc/resolv.conf"
 desmontar; trap - EXIT
 mkdir -p "$IMG/casper" "$IMG/boot/grub" "$IMG/EFI/boot" "$IMG/.disk"
