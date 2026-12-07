@@ -11,6 +11,9 @@ os-prober
 btrfs-progs
 zram-tools
 network-manager
+systemd-resolved
+avahi-daemon
+libnss-mdns
 dnsmasq-base
 wpasupplicant
 wireless-regdb
