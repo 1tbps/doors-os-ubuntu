@@ -10,11 +10,12 @@
 #   opcionais nome ID           nome bonito do opcional
 #
 # IDs: nvidia fontes-ms corporativo onlyoffice anydesk terminal rede dev digitacao
+# Um ID pode vir com só parte dos pacotes do grupo: "terminal:git,htop".
 PEND=/var/lib/doors/opcionais-pendentes
 export DEBIAN_FRONTEND=noninteractive
 
 nome() {
-  case "$1" in
+  case "${1%%:*}" in
     nvidia) echo "Driver da NVIDIA" ;; fontes-ms) echo "Fontes da Microsoft" ;;
     corporativo) echo "Corporativo" ;; onlyoffice) echo "OnlyOffice" ;; anydesk) echo "AnyDesk" ;;
     terminal) echo "Ferramentas de terminal" ;; rede) echo "Ferramentas de rede" ;;
@@ -35,27 +36,28 @@ repo() {  # repo NOME CHAVE-URL LINHAS-DO-SOURCES
 }
 
 um() {  # instala um opcional; 0 = deu certo
-  case "$1" in
+  id=${1%%:*}; so=""; case "$1" in *:*) so=$(echo "${1#*:}" | tr ',' ' ') ;; esac
+  case "$id" in
     nvidia)      apt-get install -y ubuntu-drivers-common && ubuntu-drivers install ;;
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt-get install -y ttf-mscorefonts-installer ;;
-    corporativo) apt-get install -y network-manager-sstp sstp-client cifs-utils smbclient ;;
+    corporativo) apt-get install -y ${so:-network-manager-sstp sstp-client cifs-utils smbclient} ;;
     onlyoffice)  repo onlyoffice https://download.onlyoffice.com/GPG-KEY-ONLYOFFICE \
                    'Types: deb\nURIs: https://download.onlyoffice.com/repo/debian\nSuites: squeeze\nComponents: main\nSigned-By: /usr/share/keyrings/onlyoffice.asc\n' \
                  && apt-get update && apt-get install -y onlyoffice-desktopeditors ;;
     anydesk)     repo anydesk https://keys.anydesk.com/repos/DEB-GPG-KEY \
                    'Types: deb\nURIs: http://deb.anydesk.com/\nSuites: all\nComponents: main\nSigned-By: /usr/share/keyrings/anydesk.asc\n' \
                  && apt-get update && apt-get install -y anydesk ;;
-    terminal)    apt-get install -y git curl htop tmux vim fzf ripgrep bat ;;
-    rede)        apt-get install -y nmap tcpdump traceroute bind9-dnsutils whois ;;
-    dev)         apt-get install -y python3-pip nodejs npm build-essential ;;
+    terminal)    apt-get install -y ${so:-git curl htop tmux vim fzf ripgrep bat} ;;
+    rede)        apt-get install -y ${so:-nmap tcpdump traceroute bind9-dnsutils whois} ;;
+    dev)         apt-get install -y ${so:-python3-pip nodejs npm build-essential} ;;
     digitacao)   dpkg -s doors-digitacao >/dev/null 2>&1 || apt-get install -y doors-digitacao ;;
     *)           echo "opcional desconhecido: $1" >&2; return 1 ;;
   esac
 }
 
 anotar() { mkdir -p "${PEND%/*}"; touch "$PEND"; for i; do grep -qx "$i" "$PEND" || echo "$i" >> "$PEND"; done; }
-tirar()  { [ -f "$PEND" ] || return 0; for i; do sed -i "/^$i\$/d" "$PEND"; done; }
+tirar()  { [ -f "$PEND" ] || return 0; for i; do grep -vxF "$i" "$PEND" > "$PEND.novo"; mv "$PEND.novo" "$PEND"; done; }
 
 acao=$1; [ $# -gt 0 ] && shift
 case "$acao" in
@@ -63,7 +65,7 @@ case "$acao" in
   nome)      nome "$1" ;;
   pendentes) [ -f "$PEND" ] && grep -v '^\s*$' "$PEND" || true ;;
   guardar)   anotar "$@" ;;
-  remover)   for i; do [ "$i" = digitacao ] && apt-get purge -y doors-digitacao; tirar "$i"; done; true ;;
+  remover)   for i; do [ "${i%%:*}" = digitacao ] && apt-get purge -y doors-digitacao; tirar "$i"; done; true ;;
   instalar)
     if ! internet; then echo "Sem internet: ficou tudo pendente." >&2; anotar "$@"; exit 2; fi
     apt-get update || true

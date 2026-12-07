@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Doors OS: instala os opcionais marcados na tela "Opcionais".
 #
-# A tela (netinstall) só guarda as escolhas, como "doors:onlyoffice". Aqui a internet
+# A tela (netinstall) só guarda os pacotes escolhidos. Aqui eles viram os grupos de
+# /usr/lib/doors/opcionais (com só parte dos pacotes, "terminal:git,htop"), e a internet
 # é verificada de novo, na hora de instalar (a pessoa pode ter conectado depois da
 # primeira tela). Sem internet, as escolhas ficam anotadas e o "Instalar o que faltou"
 # instala depois. Quem faz o trabalho é /usr/lib/doors/opcionais, dentro do sistema novo.
@@ -9,7 +10,17 @@ import urllib.request
 
 import libcalamares
 
-PREFIXO = "doors:"
+GRUPOS = {
+    "digitacao": ['doors-digitacao'],
+    "nvidia": ['nvidia-driver'],
+    "fontes-ms": ['ttf-mscorefonts-installer'],
+    "corporativo": ['network-manager-sstp', 'sstp-client', 'cifs-utils', 'smbclient'],
+    "onlyoffice": ['onlyoffice-desktopeditors'],
+    "anydesk": ['anydesk'],
+    "terminal": ['git', 'curl', 'htop', 'tmux', 'vim', 'fzf', 'ripgrep', 'bat'],
+    "rede": ['nmap', 'tcpdump', 'traceroute', 'bind9-dnsutils', 'whois'],
+    "dev": ['python3-pip', 'nodejs', 'npm', 'build-essential'],
+}
 JA_VEM = {"digitacao"}           # já vem instalado; se desmarcado, é removido
 SCRIPT = "/usr/lib/doors/opcionais"
 
@@ -19,13 +30,17 @@ def pretty_name():
 
 
 def escolhidos():
-    ids = []
+    pacotes = set()
     for op in libcalamares.globalstorage.value("packageOperations") or []:
         for chave in ("install", "try_install"):
             for item in op.get(chave, []) or []:
-                nome = item.get("package", "") if isinstance(item, dict) else str(item)
-                if nome.startswith(PREFIXO) and nome[len(PREFIXO):] not in ids:
-                    ids.append(nome[len(PREFIXO):])
+                pacotes.add(item.get("package", "") if isinstance(item, dict) else str(item))
+    ids = []
+    for gid, todos in GRUPOS.items():
+        marcados = [p for p in todos if p in pacotes]
+        if not marcados:
+            continue
+        ids.append(gid if len(marcados) == len(todos) else gid + ":" + ",".join(marcados))
     return ids
 
 
@@ -44,9 +59,10 @@ def tem_internet():
 def run():
     ids = escolhidos()
     libcalamares.utils.debug("Opcionais escolhidos: {}".format(ids))
-    for i in sorted(JA_VEM - set(ids)):
+    grupos = {i.split(":")[0] for i in ids}
+    for i in sorted(JA_VEM - grupos):
         libcalamares.utils.target_env_call([SCRIPT, "remover", i])
-    baixar = [i for i in ids if i not in JA_VEM]
+    baixar = [i for i in ids if i.split(":")[0] not in JA_VEM]
     if not baixar:
         return None
     libcalamares.job.setprogress(0.1)
