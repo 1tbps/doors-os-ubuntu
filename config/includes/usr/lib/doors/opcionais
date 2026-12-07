@@ -41,7 +41,7 @@ um() {  # instala um opcional; 0 = deu certo
     nvidia)      apt-get install -y ubuntu-drivers-common && ubuntu-drivers install ;;
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt-get install -y ttf-mscorefonts-installer ;;
-    corporativo) apt-get install -y ${so:-network-manager-sstp sstp-client cifs-utils smbclient} ;;
+    corporativo) dpkg -s doors-corporativo >/dev/null 2>&1 || apt-get install -y doors-corporativo ;;
     onlyoffice)  repo onlyoffice https://download.onlyoffice.com/GPG-KEY-ONLYOFFICE \
                    'Types: deb\nURIs: https://download.onlyoffice.com/repo/debian\nSuites: squeeze\nComponents: main\nSigned-By: /usr/share/keyrings/onlyoffice.asc\n' \
                  && apt-get update && apt-get install -y onlyoffice-desktopeditors ;;
@@ -65,7 +65,12 @@ case "$acao" in
   nome)      nome "$1" ;;
   pendentes) [ -f "$PEND" ] && grep -v '^\s*$' "$PEND" || true ;;
   guardar)   anotar "$@" ;;
-  remover)   for i; do [ "${i%%:*}" = digitacao ] && apt-get purge -y doors-digitacao; tirar "$i"; done; true ;;
+  remover)   for i; do
+               case "${i%%:*}" in
+                 digitacao)   apt-get purge -y doors-digitacao ;;
+                 corporativo) apt-get purge -y doors-corporativo ;;
+               esac; tirar "$i"
+             done; true ;;
   instalar)
     if ! internet; then echo "Sem internet: ficou tudo pendente." >&2; anotar "$@"; exit 2; fi
     apt-get update || true

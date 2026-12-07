@@ -65,7 +65,7 @@ etapa "3. Pacotes"
 no_chroot apt-get update
 no_chroot apt-get install -y ca-certificates
 no_chroot apt-get update   # de novo: os repositórios HTTPS (Sublime, Chrome, Firefox) só leem com os certificados instalados
-no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$R"/config/pacotes/kde.list "$R"/config/pacotes/apps.list)
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$R"/config/pacotes/kde.list "$R"/config/pacotes/apps.list "$R"/config/pacotes/corporativo.list)
 for p in $(lista "$R/config/pacotes/remover.list"); do
   no_chroot dpkg -s "$p" >/dev/null 2>&1 && no_chroot apt-get purge -y "$p" || true
 done
@@ -74,6 +74,9 @@ no_chroot apt-get autoremove -y --purge
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
 # Doors Digitação: vem instalado; o instalador remove se a pessoa desmarcar nos Opcionais
 deb=$("$R/scripts/empacotar-digitacao.sh" "$CH/tmp/doors-debs")
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+# Entrar no domínio e Pasta do scanner: também vêm instalados (desligados até serem usados)
+deb=$("$R/scripts/empacotar-raiz.sh" doors-corporativo "$CH/tmp/doors-debs" "$DOORS_VERSION")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 rm -rf "$CH/tmp/doors-debs"
 

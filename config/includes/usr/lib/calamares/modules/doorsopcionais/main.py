@@ -14,14 +14,14 @@ GRUPOS = {
     "digitacao": ['doors-digitacao'],
     "nvidia": ['nvidia-driver'],
     "fontes-ms": ['ttf-mscorefonts-installer'],
-    "corporativo": ['network-manager-sstp', 'sstp-client', 'cifs-utils', 'smbclient'],
+    "corporativo": ['doors-corporativo'],
     "onlyoffice": ['onlyoffice-desktopeditors'],
     "anydesk": ['anydesk'],
     "terminal": ['git', 'curl', 'htop', 'tmux', 'vim', 'fzf', 'ripgrep', 'bat'],
     "rede": ['nmap', 'tcpdump', 'traceroute', 'bind9-dnsutils', 'whois'],
     "dev": ['python3-pip', 'nodejs', 'npm', 'build-essential'],
 }
-JA_VEM = {"digitacao"}           # já vem instalado; se desmarcado, é removido
+JA_VEM = {"digitacao", "corporativo"}   # já vêm instalados; se desmarcados, são removidos
 SCRIPT = "/usr/lib/doors/opcionais"
 
 

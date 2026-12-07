@@ -1,0 +1,19 @@
+# Rede de empresa: vem no sistema, desligado até o "Entrar no domínio" ou a "Pasta do scanner"
+# serem usados (pacote doors-corporativo, gerado no build a partir de packages/doors-corporativo)
+winbind
+libnss-winbind
+libpam-winbind
+samba-common-bin
+samba
+bind9-host
+krb5-user
+acl
+cifs-utils
+smbclient
+keyutils
+systemd-timesyncd
+kdialog
+dbus-bin
+# VPN SSTP (a tela de configuração já vem no plasma-nm)
+sstp-client
+network-manager-sstp
