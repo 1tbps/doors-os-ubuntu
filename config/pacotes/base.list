@@ -17,6 +17,8 @@ wireless-regdb
 modemmanager
 network-manager-l10n
 rsync
+spice-vdagent
+qemu-guest-agent
 language-pack-pt
 language-pack-kde-pt
 locales
