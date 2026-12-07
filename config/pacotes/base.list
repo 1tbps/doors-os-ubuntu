@@ -12,6 +12,11 @@ btrfs-progs
 zram-tools
 network-manager
 dnsmasq-base
+wpasupplicant
+wireless-regdb
+modemmanager
+network-manager-l10n
+rsync
 language-pack-pt
 language-pack-kde-pt
 locales

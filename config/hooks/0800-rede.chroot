@@ -1,0 +1,15 @@
+#!/bin/sh
+# Rede: o NetworkManager do Ubuntu ignora placas com cabo se não houver
+# configuração do netplan (10-globally-managed-devices.conf). Igual ao Ubuntu
+# Desktop: o netplan entrega tudo ao NetworkManager.
+set -e
+mkdir -p /etc/netplan /etc/NetworkManager/conf.d
+cat > /etc/netplan/01-network-manager-all.yaml <<'YAML'
+# Deixa o NetworkManager gerenciar todas as placas
+network:
+  version: 2
+  renderer: NetworkManager
+YAML
+chmod 600 /etc/netplan/01-network-manager-all.yaml
+# Anula a regra que deixa as placas com cabo de fora
+: > /etc/NetworkManager/conf.d/10-globally-managed-devices.conf
