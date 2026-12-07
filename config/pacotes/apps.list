@@ -21,3 +21,7 @@ printer-driver-all
 sane-airscan
 # Acesso remoto pela sessão X11 (ponte até o KRDP sem ninguém logado)
 xrdp
+# Doors Digitação (o pacote é gerado no build, a partir de packages/doors-digitacao)
+python3-pyqt6
+python3-pyqt6.qtmultimedia
+fonts-noto-mono

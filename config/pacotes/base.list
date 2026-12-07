@@ -19,6 +19,7 @@ wpasupplicant
 wireless-regdb
 modemmanager
 network-manager-l10n
+wget
 rsync
 spice-vdagent
 qemu-guest-agent

@@ -72,6 +72,10 @@ done
 no_chroot apt-get autoremove -y --purge
 # o Chrome cria o próprio arquivo de repositório; fica só o nosso
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
+# Doors Digitação: vem instalado; o instalador remove se a pessoa desmarcar nos Opcionais
+deb=$("$R/scripts/empacotar-digitacao.sh" "$CH/tmp/doors-debs")
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+rm -rf "$CH/tmp/doors-debs"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root

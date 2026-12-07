@@ -1,0 +1,36 @@
+#!/bin/sh
+# "Instalar o que faltou": instala os opcionais que o instalador não conseguiu
+# (por exemplo, instalação feita sem internet ou atrás do portal da rede).
+#   --lembrar   usado no login: só aparece se houver algo pendente
+OP=/usr/lib/doors/opcionais
+TITULO="Instalar o que faltou"
+grep -qw boot=casper /proc/cmdline 2>/dev/null && exit 0   # sessão ao vivo
+
+pend=$($OP pendentes)
+if [ -z "$pend" ]; then
+  [ "$1" = --lembrar ] || kdialog --title "$TITULO" --msgbox "Não há programas pendentes. Tudo o que foi escolhido na instalação já está instalado."
+  exit 0
+fi
+lista=""; for i in $pend; do lista="$lista\n  • $($OP nome "$i")"; done
+
+if [ "$1" = --lembrar ]; then
+  kdialog --title "$TITULO" --yes-label "Instalar agora" --no-label "Depois" \
+    --yesno "$(printf "Estes programas escolhidos na instalação ainda não foram instalados:\n$lista\n\nInstalar agora? (Também dá para fazer depois pelo menu: \"$TITULO\".)")" || exit 0
+fi
+
+while ! $OP internet; do
+  kdialog --title "$TITULO" --yes-label "Tentar de novo" --no-label "Fechar" \
+    --warningyesno "$(printf 'Sem internet no momento.\n\nConecte o cabo ou o Wi-Fi (e faça o login no portal da rede, se precisar) e clique em "Tentar de novo".')" || exit 0
+done
+
+log=$(mktemp)
+kdialog --title "$TITULO" --passivepopup "Instalando:$(printf "$lista")" 10 &
+if pkexec "$OP" instalar $pend >"$log" 2>&1; then
+  kdialog --title "$TITULO" --msgbox "Pronto! Tudo instalado:$(printf "$lista")"
+else
+  resto=$($OP pendentes); faltam=""; for i in $resto; do faltam="$faltam\n  • $($OP nome "$i")"; done
+  if [ -n "$resto" ]; then
+    kdialog --title "$TITULO" --detailederror "$(printf "Não deu para instalar:$faltam\n\nTente de novo mais tarde pelo menu \"$TITULO\".")" "$(tail -n 40 "$log")"
+  fi
+fi
+rm -f "$log"

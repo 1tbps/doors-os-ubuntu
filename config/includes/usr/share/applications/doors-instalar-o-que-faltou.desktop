@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o que faltou
+Comment=Instala os programas opcionais que ficaram pendentes na instalação
+Exec=doors-instalar-o-que-faltou
+Icon=system-software-install
+Categories=System;Settings;
