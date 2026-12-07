@@ -25,3 +25,5 @@ xrdp
 python3-pyqt6
 python3-pyqt6.qtmultimedia
 fonts-noto-mono
+# Informações do sistema no terminal, com o logo do Doors (/etc/xdg/fastfetch)
+fastfetch
