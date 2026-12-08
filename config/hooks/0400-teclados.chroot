@@ -22,13 +22,7 @@ Options=grp:alt_shift_toggle
 ResetOldOptions=true
 K
 
-# ' + c = ç (e não ć) no EUA internacional, para todos os usuários novos.
-# Vale para apps Qt, GTK e Chrome/Firefox; testar também em Flatpak no Wayland.
-cat > /etc/skel/.XCompose <<'K'
-include "%L"
-<dead_acute> <c> : "ç" ccedilla
-<dead_acute> <C> : "Ç" Ccedilla
-<acute> <c> : "ç" ccedilla
-<acute> <C> : "Ç" Ccedilla
-K
-# Para usuários do AD (pasta criada pelo mkhomedir a partir do /etc/skel) vale o mesmo arquivo.
+# ' + c = ç (e não ć): arquivo de teclas mortas do Doors para os usuários novos.
+# O /etc/xdg/plasma-workspace/env/doors-cedilha.sh cria o mesmo arquivo para quem já existia
+# (inclusive usuários do domínio) no próximo login.
+cp /usr/share/doors/XCompose /etc/skel/.XCompose

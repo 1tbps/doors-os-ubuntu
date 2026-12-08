@@ -1,36 +1,60 @@
 #!/bin/sh
-# "Instalar o que faltou": instala os opcionais que o instalador não conseguiu
-# (por exemplo, instalação feita sem internet ou atrás do portal da rede).
-#   --lembrar   usado no login: só aparece se houver algo pendente
+# "Programas opcionais": mostra os opcionais do Doors OS que ainda não estão instalados
+# (os mesmos da tela "Opcionais" do instalador) e instala os que a pessoa marcar.
+# Os que ficaram pendentes na instalação (sem internet, portal da rede...) já vêm marcados.
+#   --lembrar   usado no login: só aparece se houver algo pendente da instalação
 OP=/usr/lib/doors/opcionais
-TITULO="Instalar o que faltou"
+TITULO="Programas opcionais"
 grep -qw boot=casper /proc/cmdline 2>/dev/null && exit 0   # sessão ao vivo
 
+lista_bonita() { l=""; for i; do l="$l\n  • $($OP nome "$i")"; done; printf "$l"; }
+
+instalar() {  # instalar ID...
+  lista=$(lista_bonita "$@")
+  if $OP precisa-internet "$@"; then
+    while ! $OP internet; do
+      kdialog --title "$TITULO" --yes-label "Tentar de novo" --no-label "Fechar" \
+        --warningyesno "$(printf 'Sem internet no momento.\n\nConecte o cabo ou o Wi-Fi (e faça o login no portal da rede, se precisar) e clique em "Tentar de novo".')" || exit 0
+    done
+  fi
+  log=$(mktemp)
+  kdialog --title "$TITULO" --passivepopup "Instalando:$lista" 10 &
+  if pkexec "$OP" instalar "$@" >"$log" 2>&1; then
+    kdialog --title "$TITULO" --msgbox "Pronto! Instalado:$lista"
+  else
+    faltam=""; for i; do $OP instalado "$i" || faltam="$faltam $i"; done
+    if [ -n "$faltam" ]; then
+      kdialog --title "$TITULO" --detailederror "$(printf "Não deu para instalar:%s\n\nTente de novo mais tarde pelo menu \"%s\"." "$(lista_bonita $faltam)" "$TITULO")" "$(tail -n 40 "$log")"
+    fi
+  fi
+  rm -f "$log"
+}
+
 pend=$($OP pendentes)
-if [ -z "$pend" ]; then
-  [ "$1" = --lembrar ] || kdialog --title "$TITULO" --msgbox "Não há programas pendentes. Tudo o que foi escolhido na instalação já está instalado."
-  exit 0
-fi
-lista=""; for i in $pend; do lista="$lista\n  • $($OP nome "$i")"; done
 
 if [ "$1" = --lembrar ]; then
+  [ -z "$pend" ] && exit 0
   kdialog --title "$TITULO" --yes-label "Instalar agora" --no-label "Depois" \
-    --yesno "$(printf "Estes programas escolhidos na instalação ainda não foram instalados:\n$lista\n\nInstalar agora? (Também dá para fazer depois pelo menu: \"$TITULO\".)")" || exit 0
+    --yesno "$(printf "Estes programas escolhidos na instalação ainda não foram instalados:%s\n\nInstalar agora? (Também dá para fazer depois pelo menu: \"%s\".)" "$(lista_bonita $pend)" "$TITULO")" || exit 0
+  instalar $pend
+  exit 0
 fi
 
-while ! $OP internet; do
-  kdialog --title "$TITULO" --yes-label "Tentar de novo" --no-label "Fechar" \
-    --warningyesno "$(printf 'Sem internet no momento.\n\nConecte o cabo ou o Wi-Fi (e faça o login no portal da rede, se precisar) e clique em "Tentar de novo".')" || exit 0
+faltando=$($OP faltando)
+if [ -z "$faltando" ]; then
+  kdialog --title "$TITULO" --msgbox "Todos os programas opcionais do Doors OS já estão instalados."
+  exit 0
+fi
+
+# Lista com caixas de marcar: os pendentes da instalação já vêm marcados
+set --
+for i in $faltando; do
+  marcado=off
+  for p in $pend; do [ "${p%%:*}" = "$i" ] && marcado=on; done
+  set -- "$@" "$i" "$($OP nome "$i") — $($OP descricao "$i")" "$marcado"
 done
-
-log=$(mktemp)
-kdialog --title "$TITULO" --passivepopup "Instalando:$(printf "$lista")" 10 &
-if pkexec "$OP" instalar $pend >"$log" 2>&1; then
-  kdialog --title "$TITULO" --msgbox "Pronto! Tudo instalado:$(printf "$lista")"
-else
-  resto=$($OP pendentes); faltam=""; for i in $resto; do faltam="$faltam\n  • $($OP nome "$i")"; done
-  if [ -n "$resto" ]; then
-    kdialog --title "$TITULO" --detailederror "$(printf "Não deu para instalar:$faltam\n\nTente de novo mais tarde pelo menu \"$TITULO\".")" "$(tail -n 40 "$log")"
-  fi
-fi
-rm -f "$log"
+escolha=$(kdialog --title "$TITULO" --geometry 620x420 --separate-output \
+  --checklist "$(printf "Programas opcionais que ainda não estão neste computador.\nMarque o que quer instalar:")" "$@") || exit 0
+escolha=$(echo $escolha)
+[ -z "$escolha" ] && exit 0
+instalar $escolha

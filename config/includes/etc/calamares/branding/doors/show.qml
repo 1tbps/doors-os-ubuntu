@@ -9,9 +9,9 @@ Presentation {
     function onLeave() { tempo.running = false }
 
     property var papeis: [
-        "DoorsAurora", "DoorsBibliotecadia", "DoorsBibliotecanoite", "DoorsCidadefuturista",
+        "DoorsAurora", "DoorsBibliotecadia", "DoorsBibliotecanoite", "DoorsCidadefuturista", "DoorsCidadegotica",
         "DoorsColina", "DoorsDunas", "DoorsGreenline", "DoorsIlhaflutuante",
-        "DoorsOceano", "DoorsPortaencantada", "DoorsPortalinferno", "DoorsTunel"
+        "DoorsOceano", "DoorsOrla", "DoorsPortaencantada", "DoorsPortalinferno", "DoorsTunel"
     ]
     property var frases: [
         "Bem-vindo ao Doors OS: KDE Plasma sobre o Ubuntu.",

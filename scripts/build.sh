@@ -86,6 +86,10 @@ done
 if ! "$R/scripts/compilar-cantos.sh" "$CH" "$CH/tmp/doors-debs" "$DOORS_VERSION"; then
   echo "AVISO: doors-kwin-cantos não compilou; a ISO vai sem cantos arredondados" >&2
 fi
+# Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
+# instalar depois pelo "Programas opcionais", mesmo sem internet.
+mkdir -p "$CH/var/lib/doors/pacotes"
+cp "$CH"/tmp/doors-debs/doors-digitacao_*.deb "$CH"/tmp/doors-debs/doors-corporativo_*.deb "$CH/var/lib/doors/pacotes/"
 rm -rf "$CH/tmp/doors-debs"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
