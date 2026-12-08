@@ -12,8 +12,11 @@ DEPS="cmake g++ make gettext extra-cmake-modules qt6-base-private-dev qt6-base-d
 antes=$(mktemp); no_chroot dpkg-query -W -f '${Package}\n' | sort > "$antes"
 limpar() {
   depois=$(mktemp); no_chroot dpkg-query -W -f '${Package}\n' | sort > "$depois"
-  novos=$(comm -13 "$antes" "$depois" | tr '\n' ' ')
+  # só as ferramentas de compilação; o próprio doors-kwin-cantos fica (na dev 7 ele saía junto)
+  novos=$(comm -13 "$antes" "$depois" | grep -vx doors-kwin-cantos | tr '\n' ' ')
+  echo "tirando as ferramentas de compilação: $novos"
   [ -n "$novos" ] && no_chroot apt-get purge -y $novos >/dev/null || true
+  no_chroot dpkg -s doors-kwin-cantos >/dev/null || { echo "ERRO: doors-kwin-cantos sumiu"; exit 1; }
   rm -rf "$CH/tmp/cantos" "$antes" "$depois"
 }
 trap limpar EXIT
