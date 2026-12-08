@@ -4,7 +4,7 @@
 # A tela (netinstall) só guarda os pacotes escolhidos. Aqui eles viram os grupos de
 # /usr/lib/doors/opcionais (com só parte dos pacotes, "terminal:git,htop"), e a internet
 # é verificada de novo, na hora de instalar (a pessoa pode ter conectado depois da
-# primeira tela). Sem internet, as escolhas ficam anotadas e o "Instalar o que faltou"
+# primeira tela). Sem internet, as escolhas ficam anotadas e o "Programas opcionais"
 # instala depois. Quem faz o trabalho é /usr/lib/doors/opcionais, dentro do sistema novo.
 import urllib.request
 
@@ -67,7 +67,7 @@ def run():
         return None
     libcalamares.job.setprogress(0.1)
     if not tem_internet():
-        libcalamares.utils.warning("Sem internet: opcionais ficam para o 'Instalar o que faltou'")
+        libcalamares.utils.warning("Sem internet: opcionais ficam para o 'Programas opcionais'")
         libcalamares.utils.target_env_call([SCRIPT, "guardar"] + baixar)
         return None
     total = len(baixar)
