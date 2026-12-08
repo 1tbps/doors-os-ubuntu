@@ -1,17 +1,25 @@
 #!/bin/sh
 # Programas opcionais do Doors OS (os mesmos da tela "Opcionais" do instalador).
-# Usado pelo instalador (dentro do sistema novo) e pelo "Instalar o que faltou".
+# Usado pelo instalador (dentro do sistema novo) e pelo "Programas opcionais".
 #
 #   opcionais internet          sai com 0 se há internet de verdade
 #   opcionais instalar ID...    instala (o que falhar fica pendente)
 #   opcionais guardar ID...     só anota como pendente (instalação sem internet)
 #   opcionais remover ID...     remove um opcional que já vem no sistema
 #   opcionais pendentes         lista os pendentes
+#   opcionais faltando          lista os que não estão instalados (e servem para este computador)
+#   opcionais instalado ID      sai com 0 se o opcional já está instalado
+#   opcionais precisa-internet ID...  sai com 0 se algum deles precisa baixar da internet
 #   opcionais nome ID           nome bonito do opcional
+#   opcionais descricao ID      uma linha explicando o opcional
 #
 # IDs: nvidia fontes-ms corporativo onlyoffice anydesk terminal rede dev digitacao
 # Um ID pode vir com só parte dos pacotes do grupo: "terminal:git,htop".
 PEND=/var/lib/doors/opcionais-pendentes
+# Cópia dos pacotes do Doors que já vêm no sistema: se a pessoa desmarcou na instalação,
+# dá para instalar de novo depois, mesmo sem internet.
+LOCAL=/var/lib/doors/pacotes
+TODOS="nvidia fontes-ms corporativo onlyoffice anydesk terminal rede dev digitacao"
 export DEBIAN_FRONTEND=noninteractive
 
 nome() {
@@ -21,6 +29,75 @@ nome() {
     terminal) echo "Ferramentas de terminal" ;; rede) echo "Ferramentas de rede" ;;
     dev) echo "Desenvolvimento" ;; digitacao) echo "Doors Digitação" ;; *) echo "$1" ;;
   esac
+}
+
+descricao() {
+  case "${1%%:*}" in
+    nvidia) echo "Driver recomendado para a placa de vídeo NVIDIA" ;;
+    fontes-ms) echo "Arial, Times New Roman, Verdana e outras" ;;
+    corporativo) echo "Entrar no domínio, Pasta do scanner e VPN SSTP" ;;
+    onlyoffice) echo "Textos, planilhas e apresentações compatíveis com o Office" ;;
+    anydesk) echo "Acesso remoto AnyDesk" ;;
+    terminal) echo "git, curl, htop, tmux, vim, fzf, ripgrep e bat" ;;
+    rede) echo "nmap, tcpdump, traceroute, dig e whois" ;;
+    dev) echo "Python (pip), Node.js e compiladores" ;;
+    digitacao) echo "Curso de digitação com lições e jogos" ;;
+  esac
+}
+
+tem() {  # tem PACOTE...: 0 se todos estão instalados
+  for p; do
+    dpkg-query -W -f='${Status}\n' "$p" 2>/dev/null | grep -q 'install ok installed' || return 1
+  done
+}
+
+pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
+  case "${1%%:*}" in
+    terminal) echo git curl htop tmux vim fzf ripgrep bat ;;
+    rede) echo nmap tcpdump traceroute bind9-dnsutils whois ;;
+    dev) echo python3-pip nodejs npm build-essential ;;
+    fontes-ms) echo ttf-mscorefonts-installer ;;
+    corporativo) echo doors-corporativo ;;
+    onlyoffice) echo onlyoffice-desktopeditors ;;
+    anydesk) echo anydesk ;;
+    digitacao) echo doors-digitacao ;;
+  esac
+}
+
+tem_nvidia() { grep -qs 0x10de /sys/bus/pci/devices/*/vendor; }   # 10de = NVIDIA
+
+instalado() {
+  case "${1%%:*}" in
+    nvidia) dpkg-query -W -f='${Package} ${Status}\n' 'nvidia-driver-*' 2>/dev/null | grep -q 'install ok installed' ;;
+    *) tem $(pacotes "$1") ;;
+  esac
+}
+
+faltando() {
+  for i in $TODOS; do
+    [ "$i" = nvidia ] && ! tem_nvidia && continue   # sem placa NVIDIA o driver não serve
+    instalado "$i" || echo "$i"
+  done
+}
+
+local_deb() { ls "$LOCAL"/"$1"_*.deb 2>/dev/null | tail -n 1; }
+
+do_doors() {  # pacote do Doors: da cópia guardada no sistema ou do repositório
+  tem "$1" && return 0
+  d=$(local_deb "$1")
+  if [ -n "$d" ] && apt-get install -y "$d"; then return 0; fi
+  apt-get install -y "$1"
+}
+
+precisa_internet() {
+  for i; do
+    case "${i%%:*}" in
+      digitacao) [ -n "$(local_deb doors-digitacao)" ] || return 0 ;;
+      corporativo) [ -n "$(local_deb doors-corporativo)" ] || return 0 ;;
+      *) return 0 ;;
+    esac
+  done
+  return 1
 }
 
 internet() {
@@ -41,7 +118,7 @@ um() {  # instala um opcional; 0 = deu certo
     nvidia)      apt-get install -y ubuntu-drivers-common && ubuntu-drivers install ;;
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt-get install -y ttf-mscorefonts-installer ;;
-    corporativo) dpkg -s doors-corporativo >/dev/null 2>&1 || apt-get install -y doors-corporativo ;;
+    corporativo) do_doors doors-corporativo ;;
     onlyoffice)  repo onlyoffice https://download.onlyoffice.com/GPG-KEY-ONLYOFFICE \
                    'Types: deb\nURIs: https://download.onlyoffice.com/repo/debian\nSuites: squeeze\nComponents: main\nSigned-By: /usr/share/keyrings/onlyoffice.asc\n' \
                  && apt-get update && apt-get install -y onlyoffice-desktopeditors ;;
@@ -51,7 +128,7 @@ um() {  # instala um opcional; 0 = deu certo
     terminal)    apt-get install -y ${so:-git curl htop tmux vim fzf ripgrep bat} ;;
     rede)        apt-get install -y ${so:-nmap tcpdump traceroute bind9-dnsutils whois} ;;
     dev)         apt-get install -y ${so:-python3-pip nodejs npm build-essential} ;;
-    digitacao)   dpkg -s doors-digitacao >/dev/null 2>&1 || apt-get install -y doors-digitacao ;;
+    digitacao)   do_doors doors-digitacao ;;
     *)           echo "opcional desconhecido: $1" >&2; return 1 ;;
   esac
 }
@@ -63,7 +140,11 @@ acao=$1; [ $# -gt 0 ] && shift
 case "$acao" in
   internet)  internet ;;
   nome)      nome "$1" ;;
+  descricao) descricao "$1" ;;
   pendentes) [ -f "$PEND" ] && grep -v '^\s*$' "$PEND" || true ;;
+  faltando)  faltando ;;
+  instalado) instalado "$1" ;;
+  precisa-internet) precisa_internet "$@" ;;
   guardar)   anotar "$@" ;;
   remover)   for i; do
                case "${i%%:*}" in
@@ -72,13 +153,15 @@ case "$acao" in
                esac; tirar "$i"
              done; true ;;
   instalar)
-    if ! internet; then echo "Sem internet: ficou tudo pendente." >&2; anotar "$@"; exit 2; fi
-    apt-get update || true
+    if precisa_internet "$@"; then
+      if ! internet; then echo "Sem internet: ficou tudo pendente." >&2; anotar "$@"; exit 2; fi
+      apt-get update || true
+    fi
     falhou=0
     for i; do
       echo "=== $(nome "$i") ==="
       if um "$i"; then tirar "$i"; else anotar "$i"; falhou=1; echo "Falhou: $(nome "$i")" >&2; fi
     done
     exit $falhou ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
