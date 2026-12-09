@@ -77,7 +77,24 @@ deb=$("$R/scripts/empacotar-digitacao.sh" "$CH/tmp/doors-debs")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 # Entrar no domínio e Pasta do scanner: também vêm instalados (desligados até serem usados)
 # e os outros pacotes do Doors (packages/<nome>/raiz + DEBIAN)
-for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth; do
+# Temas de ícones de terceiros feitos para o KDE (Kora) e só os cursores do Yaru
+# (o tema de ícones Yaru saiu, mas o Fernando quer o cursor). Se falhar, sai sem eles.
+if "$R/scripts/icones-extras.sh"; then
+  if no_chroot sh -c 'cd /tmp && apt-get download -q yaru-theme-icon' >/dev/null 2>&1; then
+    Y=$(mktemp -d); dpkg-deb -x "$CH"/tmp/yaru-theme-icon_*.deb "$Y"
+    C=$R/packages/doors-icones-extras/raiz/usr/share/icons/Yaru-cursores
+    mkdir -p "$C"; cp -a "$Y/usr/share/icons/Yaru/cursors" "$C/"
+    printf '[Icon Theme]\nName=Yaru\nComment=Cursores do Ubuntu (Yaru)\n' > "$C/index.theme"
+    rm -rf "$Y" "$CH"/tmp/yaru-theme-icon_*.deb
+  else
+    echo "AVISO: não baixou o yaru-theme-icon (cursores Yaru ficam de fora)" >&2
+  fi
+  PACOTES_EXTRAS=doors-icones-extras
+else
+  echo "AVISO: scripts/icones-extras.sh falhou (ISO sai sem Kora)" >&2
+  PACOTES_EXTRAS=
+fi
+for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth $PACOTES_EXTRAS; do
   deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
   no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 done
