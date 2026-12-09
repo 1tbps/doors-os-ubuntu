@@ -16,8 +16,19 @@ URL=$4
 D
   chmod +x "$dir/$1.desktop"
 }
+lixeira() { # como o trash.desktop do KDE: EmptyIcon (vazia) e Icon (cheia), a área de trabalho troca sozinha
+  cat > "$dir/lixeira.desktop" <<D
+[Desktop Entry]
+Type=Link
+Name=Lixeira
+EmptyIcon=user-trash
+Icon=user-trash-full
+URL=trash:/
+D
+  chmod +x "$dir/lixeira.desktop"
+}
 link este-computador "Este computador" computer "remote:/"
-link lixeira "Lixeira" user-trash "trash:/"
+lixeira
 link pasta-pessoal "$(id -un)" user-home "file://$HOME"
 for app in google-chrome firefox; do
   [ -f "/usr/share/applications/$app.desktop" ] && cp "/usr/share/applications/$app.desktop" "$dir/" && chmod +x "$dir/$app.desktop"
