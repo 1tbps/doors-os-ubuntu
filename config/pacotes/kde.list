@@ -47,6 +47,13 @@ baloo6
 bluez-cups
 breeze
 elementary-xfce-icon-theme
+# Outros ícones e cursores à escolha em Configurações > Aparência (escolhidos pelo Fernando)
+elementary-icon-theme
+papirus-icon-theme
+yaru-theme-icon
+numix-icon-theme-circle
+bibata-cursor-theme
+dmz-cursor-theme
 cryptsetup
 cryptsetup-initramfs
 cups-bsd
