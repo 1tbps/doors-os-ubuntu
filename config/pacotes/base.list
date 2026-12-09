@@ -50,3 +50,8 @@ plymouth-label
 fonts-noto-core
 fonts-noto-color-emoji
 fonts-dejavu-core
+# Navegadores de terminal: logar em portais de rede (Fortinet etc.) mesmo sem a parte gráfica
+lynx
+links
+bzip2
+mailcap
