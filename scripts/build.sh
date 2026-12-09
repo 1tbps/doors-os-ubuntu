@@ -85,6 +85,11 @@ done
 # Ubuntu. Se algum não compilar, a ISO sai sem ele (aviso no log) em vez de parar.
 "$R/scripts/compilar-kde.sh" "$CH" "$CH/tmp/doors-debs" "$DOORS_VERSION" \
   || echo "AVISO: algo do scripts/compilar-kde.sh não compilou (ver acima)" >&2
+# Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
+# instalar depois pelo "Programas opcionais", mesmo sem internet.
+# (sumiu sem querer na dev 8, quando o bloco dos cantos foi reescrito)
+mkdir -p "$CH/var/lib/doors/pacotes"
+cp "$CH"/tmp/doors-debs/doors-digitacao_*.deb "$CH"/tmp/doors-debs/doors-corporativo_*.deb "$CH/var/lib/doors/pacotes/"
 rm -rf "$CH/tmp/doors-debs"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
