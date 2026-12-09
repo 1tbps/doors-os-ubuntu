@@ -77,19 +77,14 @@ deb=$("$R/scripts/empacotar-digitacao.sh" "$CH/tmp/doors-debs")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 # Entrar no domínio e Pasta do scanner: também vêm instalados (desligados até serem usados)
 # e os outros pacotes do Doors (packages/<nome>/raiz + DEBIAN)
-for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede; do
+for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth; do
   deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
   no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 done
-# Cantos arredondados e contorno colorido (efeito do KWin): compilado aqui contra o KWin desta
-# versão do Ubuntu. Se a compilação falhar, a ISO sai sem o efeito (aviso no log) em vez de parar.
-if ! "$R/scripts/compilar-cantos.sh" "$CH" "$CH/tmp/doors-debs" "$DOORS_VERSION"; then
-  echo "AVISO: doors-kwin-cantos não compilou; a ISO vai sem cantos arredondados" >&2
-fi
-# Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
-# instalar depois pelo "Programas opcionais", mesmo sem internet.
-mkdir -p "$CH/var/lib/doors/pacotes"
-cp "$CH"/tmp/doors-debs/doors-digitacao_*.deb "$CH"/tmp/doors-debs/doors-corporativo_*.deb "$CH/var/lib/doors/pacotes/"
+# Cantos arredondados e botões redondos (KWin): compilados aqui contra o KWin desta versão do
+# Ubuntu. Se algum não compilar, a ISO sai sem ele (aviso no log) em vez de parar.
+"$R/scripts/compilar-kde.sh" "$CH" "$CH/tmp/doors-debs" "$DOORS_VERSION" \
+  || echo "AVISO: algo do scripts/compilar-kde.sh não compilou (ver acima)" >&2
 rm -rf "$CH/tmp/doors-debs"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"

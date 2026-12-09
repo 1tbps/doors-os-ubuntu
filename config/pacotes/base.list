@@ -45,6 +45,7 @@ kdialog
 pkexec
 xdg-user-dirs
 plymouth-theme-breeze
+plymouth-label
 # Fontes
 fonts-noto-core
 fonts-noto-color-emoji
