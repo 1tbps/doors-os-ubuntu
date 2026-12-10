@@ -78,13 +78,15 @@ no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 # Entrar no domínio e Pasta do scanner: também vêm instalados (desligados até serem usados)
 # e os outros pacotes do Doors (packages/<nome>/raiz + DEBIAN)
 # Temas de ícones de terceiros feitos para o KDE (Kora e Colloid). Se falhar, sai sem eles.
-if "$R/scripts/icones-extras.sh"; then
-  PACOTES_EXTRAS=doors-icones-extras
+RAIZ_ICONES=$(mktemp -d); chmod 755 "$RAIZ_ICONES"
+if "$R/scripts/icones-extras.sh" "$RAIZ_ICONES"; then
+  deb=$("$R/scripts/empacotar-raiz.sh" doors-icones-extras "$CH/tmp/doors-debs" "$DOORS_VERSION" "$RAIZ_ICONES")
+  no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 else
   echo "AVISO: scripts/icones-extras.sh falhou (ISO sai sem Kora/Colloid)" >&2
-  PACOTES_EXTRAS=
 fi
-for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth $PACOTES_EXTRAS; do
+rm -rf "$RAIZ_ICONES"
+for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth; do
   deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
   no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 done
