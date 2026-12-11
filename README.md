@@ -7,6 +7,9 @@ Distribuição Linux com KDE Plasma puro sobre o Ubuntu, sucessora do Doors OS b
 - Versão: número do Ubuntu + codinome de tipo de porta (26.10 **Arco**). Em desenvolvimento: `26.10~devN`.
 - KDE Plasma puro, Wayland padrão, BTRFS + Timeshift, sem Snap, Flatpak de fábrica.
 - Atualizações só pelo Discover; pacotes próprios no repositório `doors-os-ubuntu-apt`.
+- Os componentes comuns às versões do Doors (Digitação, etiqueta, tema, papéis de parede,
+  Corporativo...) ficam no repositório [doors-componentes](https://github.com/1tbps/doors-componentes)
+  e chegam à ISO e às máquinas pelo APT. Aqui fica só o que é desta distribuição.
 
 As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 
@@ -22,7 +25,9 @@ As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 | `config/includes/` | arquivos copiados como estão para dentro do sistema |
 | `builder/` | ambiente de build em container (Docker) |
 | `.github/workflows/montar-iso.yml` | monta a ISO no GitHub e publica na Release |
-| `.github/workflows/publicar-pacotes.yml` | publica os pacotes no repositório APT ([como funciona](docs/repositorio-apt.md)) |
+| `config/pacotes/doors.list` | componentes do Doors instalados na ISO (vêm do APT do Doors) |
+| `packages/doors-release` | identificação do sistema e repositório de atualizações |
+| `.github/workflows/publicar-pacotes.yml` | publica o doors-release no repositório APT ([como funciona](docs/repositorio-apt.md)) |
 | `scripts/build.sh` | gera a ISO |
 
 ## Montar a ISO

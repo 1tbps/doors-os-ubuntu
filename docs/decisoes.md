@@ -7,7 +7,10 @@ Regras de trabalho
 Base
 - Acompanha as versões semestrais do Ubuntu (hoje 26.10). Só amd64, kernel padrão do Ubuntu, Secure Boot ligado.
 - Versão: mesmo número do Ubuntu + codinome de tipos de porta em ordem alfabética (26.10 Arco, 27.04 Báscula...). Em desenvolvimento: "26.10 Arco dev N" (pacotes 26.10~devN). Depois do final: 26.10.1, 26.10.2...
-- Repositórios: doors-os-ubuntu (código) e doors-os-ubuntu-apt (pacotes, GitHub Pages). O doors-os será renomeado para doors-os-debian; o doors-os-apt fica com o nome atual (renomear quebra as atualizações do Debian).
+- Repositórios: doors-os-ubuntu (código da distribuição), doors-componentes (peças comuns às versões do Doors: Digitação, etiquetas Linux e Windows, Corporativo, tema, papéis de parede, arte...) e doors-os-ubuntu-apt (pacotes, GitHub Pages). Os componentes chegam à ISO e às máquinas pelo APT; cada pacote tem versão própria, por data.
+- O Doors Debian antigo (doors-os e doors-os-apt) será apagado; o Doors Debian será recriado do zero e usará os mesmos componentes. Histórico guardado num git bundle.
+- Só do Ubuntu 26.04 em diante; nada de compatibilidade com versões antigas.
+- Doors Digitação em Python + Qt 6 para todas as versões (a versão Rust/GTK4 fica só no histórico).
 
 Sistema
 - KDE Plasma puro, sem apps de outros ambientes; apps GTK do Doors convertidos para Qt/kdialog.
@@ -26,4 +29,4 @@ Visual
 - Cantos arredondados com borda sólida na cor de destaque na janela ativa e cinza médio, mesma espessura, nas inativas. Sem sombras.
 - Papéis de parede do Doors Debian junto com os do KDE. App de boas-vindas no primeiro login.
 
-Reaproveitar do Doors Debian só o que for compatível com Ubuntu/KDE, e do Guia Ubuntu REDE.SP (artefato) o que não for específico do trabalho.
+Reaproveitar do Doors Debian antigo só o que for compatível com Ubuntu/KDE, e do Guia Ubuntu REDE.SP (artefato) o que não for específico do trabalho.

@@ -1,11 +1,11 @@
-# Gera os pacotes próprios do Doors OS, assina e publica no repositório APT
-# (1tbps/doors-os-ubuntu-apt, https://1tbps.github.io/doors-os-ubuntu-apt/).
+# Gera o doors-release (identificação do sistema e repositório de atualizações), assina e publica
+# no repositório APT (1tbps/doors-os-ubuntu-apt, https://1tbps.github.io/doors-os-ubuntu-apt/).
+# Os outros pacotes do Doors (Digitação, tema, etiqueta...) são publicados pelo doors-componentes.
 # Para rodar: aba Actions > Publicar pacotes > Run workflow (dá para fazer pelo celular).
 # Segredos: DOORS_APT_CHAVE (chave gpg de assinatura, cópia de reserva no Bitwarden) e
 # DOORS_APT_DEPLOY_KEY (chave SSH com escrita só no doors-os-ubuntu-apt).
-# Lembrete: as máquinas só atualizam um pacote se a versão subir (config/doors.env ou o
-# debian/changelog do Doors Digitação).
-name: Publicar pacotes
+# Lembrete: as máquinas só atualizam o doors-release se a versão subir (config/doors.env).
+name: Publicar doors-release
 
 on:
   workflow_dispatch:
@@ -23,6 +23,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      # o script de publicação é o mesmo dos componentes (um só para o repositório APT)
+      - uses: actions/checkout@v5
+        with:
+          repository: 1tbps/doors-componentes
+          path: componentes
 
       - name: Ferramentas
         run: sudo apt-get update -qq && sudo apt-get install -y -qq dpkg-dev gnupg git xz-utils
@@ -44,15 +49,15 @@ jobs:
           git config --global user.name "Doors OS (Actions)"
           git config --global user.email "noreply@doors-os.invalid"
 
-      - name: Gerar os pacotes
-        run: scripts/empacotar-pacotes.sh "$RUNNER_TEMP/debs" && ls -lh "$RUNNER_TEMP/debs"
+      - name: Gerar o doors-release
+        run: scripts/empacotar-release.sh "$RUNNER_TEMP/debs" && ls -lh "$RUNNER_TEMP/debs"
 
       - name: Publicar
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/doors_apt -o IdentitiesOnly=yes
           DOORS_APT_GIT: git@github.com:1tbps/doors-os-ubuntu-apt.git
           DOORS_APT_CLONE: ${{ runner.temp }}/apt
-        run: scripts/apt-publicar.sh "$RUNNER_TEMP/debs"
+        run: componentes/scripts/apt-publicar.sh componentes/destinos/ubuntu-26.10.env "$RUNNER_TEMP/debs"
 
       - name: Apagar as chaves
         if: always()

@@ -1,5 +1,5 @@
 # Rede de empresa: vem no sistema, desligado até o "Entrar no domínio" ou a "Pasta do scanner"
-# serem usados (pacote doors-corporativo, gerado no build a partir de packages/doors-corporativo)
+# serem usados (pacote doors-corporativo, do doors-componentes)
 winbind
 libnss-winbind
 libpam-winbind

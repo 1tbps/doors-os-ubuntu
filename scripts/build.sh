@@ -72,37 +72,37 @@ done
 no_chroot apt-get autoremove -y --purge
 # o Chrome cria o próprio arquivo de repositório; fica só o nosso
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
-# Doors Digitação: vem instalado; o instalador remove se a pessoa desmarcar nos Opcionais
-deb=$("$R/scripts/empacotar-digitacao.sh" "$CH/tmp/doors-debs")
-no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
-# Entrar no domínio e Pasta do scanner: também vêm instalados (desligados até serem usados)
-# e os outros pacotes do Doors (packages/<nome>/raiz + DEBIAN)
-# Temas de ícones de terceiros feitos para o KDE (Kora e Colloid). Se falhar, sai sem eles.
-RAIZ_ICONES=$(mktemp -d); chmod 755 "$RAIZ_ICONES"
-if "$R/scripts/icones-extras.sh" "$RAIZ_ICONES"; then
-  deb=$("$R/scripts/empacotar-raiz.sh" doors-icones-extras "$CH/tmp/doors-debs" "$DOORS_VERSION" "$RAIZ_ICONES")
-  no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
-else
-  echo "AVISO: scripts/icones-extras.sh falhou (ISO sai sem Kora/Colloid)" >&2
-fi
-rm -rf "$RAIZ_ICONES"
-# Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources)
+# Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources).
+# Com ele instalado, os componentes do Doors vêm do APT do Doors, como nas máquinas instaladas.
 deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/doors-debs")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
-for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth; do
-  deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
-  no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+no_chroot apt-get update
+# Componentes do Doors (repositório doors-componentes: Digitação, etiqueta, tema, papéis de parede...).
+# Digitação e Corporativo vêm instalados; o instalador remove se a pessoa desmarcar nos Opcionais.
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/doors.list")
+# Cantos arredondados e botões redondos (KWin): dependem da versão exata do KWin. Se ainda não
+# foram publicados para o KWin desta versão do Ubuntu, a ISO sai sem eles (aviso no log):
+# rode Actions > Publicar componentes no doors-componentes e monte de novo.
+for p in doors-kwin-cantos doors-kwin-botoes; do
+  no_chroot apt-get install -y --no-install-recommends "$p" \
+    || echo "AVISO: $p não está publicado para o KWin desta versão (ISO sai sem ele)" >&2
 done
-# Cantos arredondados e botões redondos (KWin): compilados aqui contra o KWin desta versão do
-# Ubuntu. Se algum não compilar, a ISO sai sem ele (aviso no log) em vez de parar.
-"$R/scripts/compilar-kde.sh" "$CH" "$CH/tmp/doors-debs" "$DOORS_VERSION" \
-  || echo "AVISO: algo do scripts/compilar-kde.sh não compilou (ver acima)" >&2
+# Para testar componentes ainda não publicados: DOORS_DEBS_EXTRA=<pasta com .deb gerados pelo
+# scripts/empacotar.sh do doors-componentes>. Entram por cima dos do APT.
+if [ -n "${DOORS_DEBS_EXTRA:-}" ]; then
+  mkdir -p "$CH/tmp/doors-extra"; cp "$DOORS_DEBS_EXTRA"/*.deb "$CH/tmp/doors-extra/"
+  no_chroot sh -c 'apt-get install -y --allow-downgrades /tmp/doors-extra/*.deb'
+fi
 # Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
 # instalar depois pelo "Programas opcionais", mesmo sem internet.
-# (sumiu sem querer na dev 8, quando o bloco dos cantos foi reescrito)
 mkdir -p "$CH/var/lib/doors/pacotes"
-cp "$CH"/tmp/doors-debs/doors-digitacao_*.deb "$CH"/tmp/doors-debs/doors-corporativo_*.deb "$CH/var/lib/doors/pacotes/"
-rm -rf "$CH/tmp/doors-debs"
+no_chroot sh -c 'cd /var/lib/doors/pacotes && apt-get download doors-digitacao doors-corporativo'
+for p in doors-digitacao doors-corporativo; do   # a versão de teste, se houver, no lugar da do APT
+  if ls "$CH"/tmp/doors-extra/"$p"_*.deb >/dev/null 2>&1; then
+    rm -f "$CH"/var/lib/doors/pacotes/"$p"_*.deb; cp "$CH"/tmp/doors-extra/"$p"_*.deb "$CH/var/lib/doors/pacotes/"
+  fi
+done
+rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root

@@ -2,9 +2,9 @@
 """Gera o logo do fastfetch a partir do logo oficial (porta de madeira em arco).
 
 Uso: python3 branding/gerar-logo-fastfetch.py [colunas]
-Entrada: packages/doors-os/artwork/icons/hicolor/256x256/apps/doors-logo.png
+Entrada: config/includes/etc/calamares/branding/doors/doors-logo.png
          (renderizado de branding/fontes/icone-porta-arco.svg)
-Saída:   packages/doors-os/artwork/fastfetch/doors.txt
+Saída:   config/includes/usr/share/doors/fastfetch/doors.txt
 
 Cada caractere é um meio-bloco (▀) com a cor do pixel de cima no texto e a
 do pixel de baixo no fundo. As cores são as do desenho (paleta fixa abaixo),
@@ -38,7 +38,7 @@ PALETA = [
 def mais_proxima(rgb):
     return min(PALETA, key=lambda c: sum((a - b) ** 2 for a, b in zip(c, rgb)))
 
-im = Image.open(RAIZ / "packages/doors-os/artwork/icons/hicolor/256x256/apps/doors-logo.png").convert("RGBA")
+im = Image.open(RAIZ / "config/includes/etc/calamares/branding/doors/doors-logo.png").convert("RGBA")
 im = im.crop(im.getbbox())
 altura_px = round(COLUNAS * im.height / im.width / 2) * 2  # par: 2 pixels por linha
 im = im.resize((COLUNAS, altura_px), Image.LANCZOS)
@@ -61,5 +61,5 @@ for y in range(0, altura_px, 2):
         else:
             s += f"\x1b[0;38;2;{cima[0]};{cima[1]};{cima[2]};48;2;{baixo[0]};{baixo[1]};{baixo[2]}m▀"
     linhas.append(s + "\x1b[0m")
-(RAIZ / "packages/doors-os/artwork/fastfetch/doors.txt").write_text("\n".join(linhas) + "\n")
+(RAIZ / "config/includes/usr/share/doors/fastfetch/doors.txt").write_text("\n".join(linhas) + "\n")
 print(f"{COLUNAS} colunas x {len(linhas)} linhas")
