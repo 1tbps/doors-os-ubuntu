@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  # /etc/os-release é um link do base-files para o /usr/lib/os-release; montagens antigas
+  # (até a dev 10) gravavam um arquivo no lugar do link
+  if [ ! -L /etc/os-release ]; then
+    rm -f /etc/os-release
+    ln -s ../usr/lib/os-release /etc/os-release
+  fi
+fi
+exit 0

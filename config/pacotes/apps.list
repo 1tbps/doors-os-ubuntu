@@ -27,3 +27,5 @@ python3-pyqt6.qtmultimedia
 fonts-noto-mono
 # Informações do sistema no terminal, com o logo do Doors (/etc/xdg/fastfetch)
 fastfetch
+# o fastfetch usa o ImageMagick para mostrar a porta do Doors em imagem no Konsole
+libmagickcore-7.q16-10

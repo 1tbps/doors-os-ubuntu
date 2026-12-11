@@ -6,6 +6,8 @@
     "logo": {
         // Porta em arco, gerada por branding/gerar-logo-fastfetch.py (códigos de cor
         // já no arquivo, por isso "file-raw" com largura e altura fixas).
+        // No Konsole, /usr/local/bin/fastfetch troca por /usr/share/doors/fastfetch/doors.png
+        // em imagem de verdade (protocolo kitty).
         "type": "file-raw",
         "source": "/usr/share/doors/fastfetch/doors.txt",
         "width": 32,
@@ -20,7 +22,15 @@
     // Com um arquivo de configuração, o fastfetch só mostra os módulos listados aqui
     // (sem esta lista sai só o logo). Mesma lista do padrão do fastfetch.
     "modules": [
-        "title", "separator", "os", "host", "kernel", "uptime", "packages",
+        "title", "separator",
+        // O módulo "os" do fastfetch troca o nome para "Kubuntu" (Ubuntu com KDE), até no
+        // pretty-name: aqui o nome vem direto do /etc/os-release (pacote doors-release).
+        {
+            "type": "command",
+            "key": "OS",
+            "text": ". /etc/os-release && echo \"$PRETTY_NAME $(uname -m)\""
+        },
+        "host", "kernel", "uptime", "packages",
         "shell", "display", "de", "wm", "wmtheme", "theme", "icons", "font",
         "cursor", "terminal", "terminalfont", "cpu", "gpu", "memory", "swap",
         "disk", "localip", "battery", "poweradapter", "locale", "break", "colors"

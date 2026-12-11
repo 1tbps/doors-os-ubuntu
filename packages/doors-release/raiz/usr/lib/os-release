@@ -1,0 +1,12 @@
+PRETTY_NAME="@NOME_BONITO@"
+NAME="Doors OS"
+VERSION_ID="@UBUNTU_VERSION@"
+VERSION="@DOORS_VERSION@ (@DOORS_CODENAME@)"
+VERSION_CODENAME=@UBUNTU_SUITE@
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://github.com/1tbps/doors-os-ubuntu"
+SUPPORT_URL="https://github.com/1tbps/doors-os-ubuntu/issues"
+BUG_REPORT_URL="https://github.com/1tbps/doors-os-ubuntu/issues"
+UBUNTU_CODENAME=@UBUNTU_SUITE@
+LOGO=doors-logo

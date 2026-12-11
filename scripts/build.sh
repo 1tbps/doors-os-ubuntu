@@ -86,6 +86,14 @@ else
   echo "AVISO: scripts/icones-extras.sh falhou (ISO sai sem Kora/Colloid)" >&2
 fi
 rm -rf "$RAIZ_ICONES"
+# Identificação do Doors OS (os-release, issue): os textos @...@ vêm do config/doors.env
+RAIZ_RELEASE=$(mktemp -d); cp -a "$R/packages/doors-release/raiz/." "$RAIZ_RELEASE/"
+find "$RAIZ_RELEASE" -type f -exec sed -i -e "s/@NOME_BONITO@/$NOME_BONITO/g" \
+  -e "s/@DOORS_VERSION@/$DOORS_VERSION/g" -e "s/@DOORS_CODENAME@/$DOORS_CODENAME/g" \
+  -e "s/@UBUNTU_VERSION@/$UBUNTU_VERSION/g" -e "s/@UBUNTU_SUITE@/$UBUNTU_SUITE/g" {} +
+deb=$("$R/scripts/empacotar-raiz.sh" doors-release "$CH/tmp/doors-debs" "$DOORS_VERSION" "$RAIZ_RELEASE")
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+rm -rf "$RAIZ_RELEASE"
 for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth; do
   deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
   no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
@@ -114,23 +122,9 @@ for h in "$R"/config/hooks/*.chroot; do
 done
 
 etapa "6. Identificação do sistema"
-# ID continua ubuntu para o Discover e o ubuntu-drivers reconhecerem o sistema.
-# TODO: pacote doors-release (o base-files do Ubuntu devolve o os-release original quando atualiza).
-rm -f "$CH/etc/os-release"
-cat > "$CH/etc/os-release" <<O
-PRETTY_NAME="$NOME_BONITO"
-NAME="Doors OS"
-VERSION_ID="$UBUNTU_VERSION"
-VERSION="${DOORS_VERSION} (${DOORS_CODENAME})"
-VERSION_CODENAME=$UBUNTU_SUITE
-ID=ubuntu
-ID_LIKE=debian
-HOME_URL="https://github.com/1tbps/doors-os-ubuntu"
-SUPPORT_URL="https://github.com/1tbps/doors-os-ubuntu/issues"
-BUG_REPORT_URL="https://github.com/1tbps/doors-os-ubuntu/issues"
-UBUNTU_CODENAME=$UBUNTU_SUITE
-LOGO=doors-logo
-O
+# Fica no pacote doors-release (etapa 3): ele desvia o os-release e o issue do base-files,
+# então as atualizações do Ubuntu não devolvem o nome "Ubuntu".
+grep PRETTY_NAME "$CH/usr/lib/os-release"
 
 etapa "7. Limpeza, initramfs e squashfs"
 no_chroot update-initramfs -c -k all 2>/dev/null || no_chroot update-initramfs -u -k all
