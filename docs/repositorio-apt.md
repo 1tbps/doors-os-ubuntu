@@ -28,7 +28,7 @@ componentes de novo antes de montar a ISO (senão ela sai sem cantos arredondado
 
 ## Chave de assinatura
 
-- Impressão digital: `0F72 82E3 DC4F 1118 4AAB  EAC0 E528 BFDE 1176 F732`, ed25519, **expira em 10/12/2029**.
+- Impressão digital: `1771 8F1E 1390 372C C6F3  BFD9 DB8C B1C4 B214 0324`, ed25519, **expira em 10/12/2029** (gerada em 11/12/2026).
 - Onde fica: segredo `DOORS_APT_CHAVE` do GitHub (usado pelo workflow) e cópia de reserva no Bitwarden
   (nota segura, com o certificado de revogação). Num computador: `~/.local/share/doors-chaves`. **Nunca no git.**
 - Os workflows gravam no repositório APT com uma chave SSH só para isso (segredo `DOORS_APT_DEPLOY_KEY`,
