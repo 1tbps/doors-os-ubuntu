@@ -6,9 +6,14 @@ casper
 shim-signed
 grub-efi-amd64-signed
 grub-efi-amd64
+# menu do GRUB com o tema Breeze (o Starfield fica como opção)
+grub-theme-breeze
+grub-theme-starfield
 mokutil
 os-prober
 btrfs-progs
+# initramfs comprimido com zstd (sem ele o update-initramfs avisa "No zstd")
+zstd
 zram-tools
 network-manager
 systemd-resolved
@@ -29,6 +34,8 @@ locales
 keyboard-configuration
 cups
 bluez
+# reconhecer celulares no USB (MTP); sem ele o udev registra erro do mtp-probe
+libmtp-runtime
 pipewire-audio
 ufw
 openssh-server
@@ -42,6 +49,8 @@ qml6-module-qtquick-window
 qml6-module-qtquick-controls
 qml6-module-qtquick-layouts
 kdialog
+# barra de progresso do "Programas opcionais" (kdialog --progressbar é controlada pelo D-Bus)
+qdbus-qt6
 pkexec
 xdg-user-dirs
 plymouth-theme-breeze
