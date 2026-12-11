@@ -1,0 +1,59 @@
+# Gera os pacotes próprios do Doors OS, assina e publica no repositório APT
+# (1tbps/doors-os-ubuntu-apt, https://1tbps.github.io/doors-os-ubuntu-apt/).
+# Para rodar: aba Actions > Publicar pacotes > Run workflow (dá para fazer pelo celular).
+# Segredos: DOORS_APT_CHAVE (chave gpg de assinatura, cópia de reserva no Bitwarden) e
+# DOORS_APT_DEPLOY_KEY (chave SSH com escrita só no doors-os-ubuntu-apt).
+# Lembrete: as máquinas só atualizam um pacote se a versão subir (config/doors.env ou o
+# debian/changelog do Doors Digitação).
+name: Publicar pacotes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-pacotes
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Ferramentas
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq dpkg-dev gnupg git xz-utils
+
+      - name: Chaves
+        env:
+          CHAVE: ${{ secrets.DOORS_APT_CHAVE }}
+          DEPLOY: ${{ secrets.DOORS_APT_DEPLOY_KEY }}
+        run: |
+          K=$RUNNER_TEMP/doors-chaves; mkdir -m 700 -p "$K/gnupg"; export GNUPGHOME=$K/gnupg
+          printf '%s\n' "$CHAVE" | gpg --batch --quiet --import
+          gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}' > "$K/impressao-digital"
+          gpg --armor --export "$(cat "$K/impressao-digital")" > "$K/doors-archive-keyring.asc"
+          echo "Chave: $(cat "$K/impressao-digital")"
+          mkdir -m 700 -p ~/.ssh
+          printf '%s\n' "$DEPLOY" > ~/.ssh/doors_apt; chmod 600 ~/.ssh/doors_apt
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          echo "DOORS_CHAVES=$K" >> "$GITHUB_ENV"
+          git config --global user.name "Doors OS (Actions)"
+          git config --global user.email "noreply@doors-os.invalid"
+
+      - name: Gerar os pacotes
+        run: scripts/empacotar-pacotes.sh "$RUNNER_TEMP/debs" && ls -lh "$RUNNER_TEMP/debs"
+
+      - name: Publicar
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/doors_apt -o IdentitiesOnly=yes
+          DOORS_APT_GIT: git@github.com:1tbps/doors-os-ubuntu-apt.git
+          DOORS_APT_CLONE: ${{ runner.temp }}/apt
+        run: scripts/apt-publicar.sh "$RUNNER_TEMP/debs"
+
+      - name: Apagar as chaves
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/doors-chaves" ~/.ssh/doors_apt

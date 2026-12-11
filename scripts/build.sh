@@ -86,14 +86,9 @@ else
   echo "AVISO: scripts/icones-extras.sh falhou (ISO sai sem Kora/Colloid)" >&2
 fi
 rm -rf "$RAIZ_ICONES"
-# Identificação do Doors OS (os-release, issue): os textos @...@ vêm do config/doors.env
-RAIZ_RELEASE=$(mktemp -d); cp -a "$R/packages/doors-release/raiz/." "$RAIZ_RELEASE/"
-find "$RAIZ_RELEASE" -type f -exec sed -i -e "s/@NOME_BONITO@/$NOME_BONITO/g" \
-  -e "s/@DOORS_VERSION@/$DOORS_VERSION/g" -e "s/@DOORS_CODENAME@/$DOORS_CODENAME/g" \
-  -e "s/@UBUNTU_VERSION@/$UBUNTU_VERSION/g" -e "s/@UBUNTU_SUITE@/$UBUNTU_SUITE/g" {} +
-deb=$("$R/scripts/empacotar-raiz.sh" doors-release "$CH/tmp/doors-debs" "$DOORS_VERSION" "$RAIZ_RELEASE")
+# Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources)
+deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/doors-debs")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
-rm -rf "$RAIZ_RELEASE"
 for p in doors-corporativo doors-oh-my-bash doors-kde-tema doors-papeis-de-parede doors-plymouth; do
   deb=$("$R/scripts/empacotar-raiz.sh" "$p" "$CH/tmp/doors-debs" "$DOORS_VERSION")
   no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"

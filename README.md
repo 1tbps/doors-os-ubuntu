@@ -22,6 +22,7 @@ As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 | `config/includes/` | arquivos copiados como estão para dentro do sistema |
 | `builder/` | ambiente de build em container (Docker) |
 | `.github/workflows/montar-iso.yml` | monta a ISO no GitHub e publica na Release |
+| `.github/workflows/publicar-pacotes.yml` | publica os pacotes no repositório APT ([como funciona](docs/repositorio-apt.md)) |
 | `scripts/build.sh` | gera a ISO |
 
 ## Montar a ISO
