@@ -1,7 +1,7 @@
 # Repositório de atualizações (APT)
 
 Pacotes próprios do Doors OS (identificação, tema, ícones, papéis de parede, Digitação...) em
-https://1tbps.github.io/doors-apt/ (repositório `1tbps/doors-apt`, GitHub Pages), o mesmo para todas as
+https://1tbps.github.io/doors-os-apt/ (repositório `1tbps/doors-os-apt`, GitHub Pages), o mesmo para todas as
 versões do Doors: `pool/comum` tem os pacotes que servem a todas, `pool/stonking` os só deste Ubuntu
 (doors-release, doors-kwin-*) e `dists/stonking` o índice assinado (comum + stonking).
 As máquinas instaladas o recebem pelo pacote `doors-release`, que traz a chave
@@ -32,7 +32,7 @@ componentes de novo antes de montar a ISO (senão ela sai sem cantos arredondado
 - Onde fica: segredo `DOORS_APT_CHAVE` do GitHub (usado pelo workflow) e cópia de reserva no Bitwarden
   (nota segura, com o certificado de revogação). Num computador: `~/.local/share/doors-chaves`. **Nunca no git.**
 - Os workflows gravam no repositório APT com uma chave SSH só para isso (segredo `DOORS_APT_DEPLOY_KEY`,
-  deploy key com escrita no `doors-apt`). Os dois segredos ficam neste repositório e no
+  deploy key com escrita no `doors-os-apt`). Os dois segredos ficam neste repositório e no
   doors-componentes.
 - Renovar antes de expirar: `gpg --homedir ~/.local/share/doors-chaves/gnupg --quick-set-expire <fpr> 3y`,
   copiar o `.pgp` novo para `packages/doors-release/raiz/usr/share/keyrings/`, atualizar o segredo

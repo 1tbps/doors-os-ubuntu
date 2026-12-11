@@ -1,9 +1,9 @@
 # Gera o doors-release (identificação do sistema e repositório de atualizações), assina e publica
-# no repositório APT do Doors (1tbps/doors-apt, https://1tbps.github.io/doors-apt/), na pasta do Ubuntu.
+# no repositório APT do Doors (1tbps/doors-os-apt, https://1tbps.github.io/doors-os-apt/), na pasta do Ubuntu.
 # Os outros pacotes do Doors (Digitação, tema, etiqueta...) são publicados pelo doors-componentes.
 # Para rodar: aba Actions > Publicar pacotes > Run workflow (dá para fazer pelo celular).
 # Segredos: DOORS_APT_CHAVE (chave gpg de assinatura, cópia de reserva no Bitwarden) e
-# DOORS_APT_DEPLOY_KEY (chave SSH com escrita só no doors-apt).
+# DOORS_APT_DEPLOY_KEY (chave SSH com escrita só no doors-os-apt).
 # Lembrete: as máquinas só atualizam o doors-release se a versão subir (config/doors.env).
 name: Publicar doors-release
 
@@ -55,7 +55,7 @@ jobs:
       - name: Publicar
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/doors_apt -o IdentitiesOnly=yes
-          DOORS_APT_GIT: git@github.com:1tbps/doors-apt.git
+          DOORS_APT_GIT: git@github.com:1tbps/doors-os-apt.git
           DOORS_APT_CLONE: ${{ runner.temp }}/apt
         run: componentes/scripts/apt-publicar.sh componentes/destinos/ubuntu-26.10.env "$RUNNER_TEMP/debs" --da-distribuicao
 
