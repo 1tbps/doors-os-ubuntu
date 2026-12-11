@@ -7,7 +7,7 @@ Regras de trabalho
 Base
 - Acompanha as versões semestrais do Ubuntu (hoje 26.10). Só amd64, kernel padrão do Ubuntu, Secure Boot ligado.
 - Versão: mesmo número do Ubuntu + codinome de tipos de porta em ordem alfabética (26.10 Arco, 27.04 Báscula...). Em desenvolvimento: "26.10 Arco dev N" (pacotes 26.10~devN). Depois do final: 26.10.1, 26.10.2...
-- Repositórios: doors-os-ubuntu (código da distribuição), doors-componentes (peças comuns às versões do Doors: Digitação, etiquetas Linux e Windows, Corporativo, tema, papéis de parede, arte...) e doors-os-ubuntu-apt (pacotes, GitHub Pages). Os componentes chegam à ISO e às máquinas pelo APT; cada pacote tem versão própria, por data.
+- Repositórios: doors-os-ubuntu (código da distribuição), doors-componentes (peças comuns às versões do Doors: Digitação, etiquetas Linux e Windows, Corporativo, tema, papéis de parede, arte...) e doors-apt (pacotes de todas as versões do Doors, GitHub Pages: pool/comum para o que serve a todas, pool/<suíte> para o de cada distribuição; substitui o doors-os-ubuntu-apt). Os componentes chegam à ISO e às máquinas pelo APT; cada pacote tem versão própria, por data.
 - O Doors Debian antigo (doors-os e doors-os-apt) será apagado; o Doors Debian será recriado do zero e usará os mesmos componentes. Histórico guardado num git bundle.
 - Só do Ubuntu 26.04 em diante; nada de compatibilidade com versões antigas.
 - Doors Digitação em Python + Qt 6 para todas as versões (a versão Rust/GTK4 fica só no histórico).
