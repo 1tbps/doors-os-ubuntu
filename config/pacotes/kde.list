@@ -148,3 +148,25 @@ ubuntu-drivers-common
 qml6-module-qtquick-effects
 qml6-module-org-kde-plasma-plasma5support
 libplasma5support-data
+# Recomendados do KDE que ficam de fora com --no-install-recommends e quebram páginas das Configurações:
+# Informações do sistema (Sensores, Vulkan, OpenGL/EGL, OpenCL, Wayland, EDID, Áudio, Segurança do firmware)
+lm-sensors
+mesa-utils
+vulkan-tools
+clinfo
+wayland-utils
+libdisplay-info-bin
+aha
+pulseaudio-utils
+# Vulkan da placa de vídeo (sem ele não há Vulkan: jogos com Proton/DXVK não rodam)
+mesa-vulkan-drivers
+# Data e hora: mapa do seletor de fuso horário
+qml6-module-qtlocation
+qt6-location-plugins
+# Impressoras: assistente para adicionar impressora
+system-config-printer-common
+system-config-printer-udev
+# Som: sons de teste e de eventos pelo PipeWire
+libcanberra-pulse
+# botões "Ajuda" (sem isto abrem o manual info num terminal)
+khelpcenter
