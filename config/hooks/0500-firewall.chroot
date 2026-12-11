@@ -22,5 +22,10 @@ ufw allow 3389:3390/tcp comment 'Doors: acesso remoto (RDP)'
 # Hotspot: o NetworkManager entrega IP e DNS aos aparelhos conectados
 ufw allow 67/udp comment 'Doors: hotspot (DHCP)'
 ufw allow 53 comment 'Doors: hotspot (DNS)'
+# Hotspot: deixa os aparelhos conectados saírem para a internet (rede 10.42.0.0/24 do
+# NetworkManager). Sem isso a política de encaminhamento do UFW (DROP) derruba tudo e o
+# aparelho conecta mas fica "sem internet". A resposta volta pela regra de conexão
+# estabelecida do próprio UFW.
+ufw route allow from 10.42.0.0/24 comment 'Doors: hotspot (internet para os aparelhos)'
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 systemctl enable ufw
