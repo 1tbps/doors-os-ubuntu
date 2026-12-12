@@ -1,11 +1,9 @@
 # Componentes do Doors OS (repositório doors-componentes), instalados do APT do Doors
 # (https://1tbps.github.io/doors-os-apt/) depois do doors-release.
-# Os doors-kwin-* ficam de fora: o scripts/build.sh os instala à parte (dependem do KWin).
+# Comuns a todas as edições; os de cada edição ficam em config/edicoes/<edição>/doors.list.
 doors-corporativo
 doors-digitacao
 doors-etiqueta
-doors-icones-extras
-doors-kde-tema
 doors-oh-my-bash
 doors-papeis-de-parede
 doors-plymouth

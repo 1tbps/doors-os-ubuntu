@@ -1,9 +1,16 @@
 # Monta a ISO do Doors OS nos computadores do GitHub e publica na página de Releases.
-# Para rodar: aba Actions > Montar ISO > Run workflow (dá para fazer pelo celular).
+# Para rodar: aba Actions > Montar ISO > Run workflow (dá para fazer pelo celular), escolhendo
+# a edição (uma pasta de config/edicoes). O envio para o main monta a edição KDE.
 name: Montar ISO
 
 on:
   workflow_dispatch:
+    inputs:
+      edicao:
+        description: "Edição (pasta de config/edicoes)"
+        default: kde
+        type: choice
+        options: [ kde ]
   push:
     branches: [ main, claude/arco-dev1 ]
     paths: [ "config/**", "scripts/**", "builder/**", ".github/workflows/montar-iso.yml" ]
@@ -11,8 +18,11 @@ on:
 permissions:
   contents: write
 
+env:
+  EDICAO: ${{ inputs.edicao || 'kde' }}
+
 concurrency:
-  group: montar-iso
+  group: montar-iso-${{ inputs.edicao || 'kde' }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +48,7 @@ jobs:
           sudo mkdir -p /mnt/doors/build /mnt/doors/isos && sudo chown "$USER" /mnt/doors/isos
           docker run --rm --privileged \
             -v "$PWD":/doors/repo:ro -v /mnt/doors/build:/doors/build -v /mnt/doors/isos:/doors/isos \
-            doors-ubuntu-builder bash /doors/repo/scripts/build.sh 2>&1 | tee /mnt/doors/isos/build.log
+            doors-ubuntu-builder bash /doors/repo/scripts/build.sh "$EDICAO" 2>&1 | tee /mnt/doors/isos/build.log
           sudo chown -R "$USER" /mnt/doors/isos
 
       - name: Dividir em partes de até 1,9 GB (limite de 2 GB do GitHub)
@@ -52,11 +62,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          . config/doors.env
+          . config/doors.env; . "config/edicoes/$EDICAO/edicao.env"
           base=${DOORS_VERSION%%~*}; dev=""
           case "$DOORS_VERSION" in *~dev*) dev=" dev ${DOORS_VERSION##*~dev}" ;; esac
-          tag="v${DOORS_VERSION//\~/-}"
-          titulo="Doors OS $base $DOORS_CODENAME$dev"
+          tag="v${DOORS_VERSION//\~/-}-$EDICAO"
+          titulo="Doors OS $base $DOORS_CODENAME$dev ($EDICAO_NOME)"
           cd /mnt/doors/isos
           cat > notas.md <<N
           ISO de teste: **$titulo** (base Ubuntu $UBUNTU_VERSION), montada em $(date -u +%d/%m/%Y).

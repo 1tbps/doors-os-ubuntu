@@ -19,17 +19,25 @@ As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 | Caminho | Conteúdo |
 |---|---|
 | `config/doors.env` | versão, codinome e base do Ubuntu (o único lugar a mudar a cada lançamento) |
-| `config/pacotes/` | listas de pacotes: o que instalar e o que remover |
+| `config/pacotes/` | listas de pacotes comuns a todas as edições: o que instalar e o que remover |
 | `config/includes/etc/apt/` | repositórios do Sublime, Chrome e Firefox, e bloqueio do Snap |
 | `config/includes/etc/calamares/` | instalador (Calamares), com os opcionais |
-| `config/hooks/` | scripts rodados dentro do sistema durante o build, em ordem numérica |
+| `config/hooks/` | scripts comuns rodados dentro do sistema durante o build, em ordem numérica |
+| `config/edicoes/<edição>/` | o que é de cada área de trabalho (hoje só `kde`): `edicao.env`, `pacotes.list`, `doors.list`, `doors-se-houver.list`, `includes/` e `hooks/` (rodados depois dos comuns) |
 | `config/includes/` | arquivos copiados como estão para dentro do sistema |
 | `builder/` | ambiente de build em container (Docker) |
 | `.github/workflows/montar-iso.yml` | monta a ISO no GitHub e publica na Release |
-| `config/pacotes/doors.list` | componentes do Doors instalados na ISO (vêm do APT do Doors) |
+| `config/pacotes/doors.list` | componentes do Doors comuns a todas as edições (vêm do APT do Doors) |
 | `packages/doors-release` | identificação do sistema e repositório de atualizações |
 | `.github/workflows/publicar-pacotes.yml` | publica o doors-release no repositório APT ([como funciona](docs/repositorio-apt.md)) |
-| `scripts/build.sh` | gera a ISO |
+| `scripts/build.sh [edição]` | gera a ISO (padrão: `kde`) |
+
+### Nova edição (GNOME, XFCE, Cinnamon...)
+
+Crie `config/edicoes/<nome>/` com `edicao.env` (`EDICAO_NOME="..."`) e o que for daquela área de
+trabalho: `pacotes.list` (ambiente, tela de login), `doors.list` (componentes dela), `includes/` e `hooks/`
+(tela de login e sessão, como em `edicoes/kde/hooks/0700-sessao-kde.chroot`). Acrescente o nome às
+opções do `.github/workflows/montar-iso.yml`. A ISO sai como `doors-os-<versão>-<edição>-amd64.iso`.
 
 ## Montar a ISO
 

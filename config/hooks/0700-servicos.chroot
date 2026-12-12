@@ -1,30 +1,11 @@
 #!/bin/sh
-# Serviços ligados de fábrica e tela de login do KDE
+# Serviços ligados de fábrica (a tela de login e a sessão gráfica vêm do hook da edição)
 set -e
-echo /usr/bin/sddm > /etc/X11/default-display-manager
-systemctl enable sddm NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved avahi-daemon doors-info-maquina-serie 2>/dev/null || true
+systemctl enable NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved avahi-daemon doors-info-maquina-serie 2>/dev/null || true
 systemctl set-default graphical.target
-# Sessão Plasma (Wayland) como padrão na tela de login
-mkdir -p /etc/sddm.conf.d
-# (o tema da tela de login, "doors", vem do pacote doors-kde-tema: 20-doors-tema.conf)
-cat > /etc/sddm.conf.d/10-doors.conf <<'K'
-[Users]
-RememberLastSession=true
-K
-# xrdp: porta 3390 (a 3389 fica para o acesso remoto do KDE) e sessão Plasma X11
+# xrdp na porta 3390 (a 3389 fica para o acesso remoto da área de trabalho); a sessão que ele
+# abre (startwm.sh) é definida pela edição
 if [ -f /etc/xrdp/xrdp.ini ]; then
   sed -i 's/^port=3389$/port=3390/' /etc/xrdp/xrdp.ini
-  cat > /etc/xrdp/startwm.sh <<'K'
-#!/bin/sh
-# Doors OS: acesso remoto pelo xrdp abre o Plasma na sessão X11 (usuários locais e do domínio:
-# o login passa pelo PAM, que já tem o winbind quando o computador está no domínio).
-[ -r /etc/profile ] && . /etc/profile
-[ -r /etc/default/locale ] && . /etc/default/locale && export LANG LANGUAGE
-export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE DESKTOP_SESSION=plasma
-# sem 3D na sessão remota: o KWin desenha sem efeitos (mais leve pela rede)
-export KWIN_COMPOSE=N
-exec dbus-run-session -- startplasma-x11
-K
-  chmod +x /etc/xrdp/startwm.sh
   systemctl enable xrdp 2>/dev/null || true
 fi

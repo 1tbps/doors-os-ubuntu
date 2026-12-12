@@ -1,0 +1,4 @@
+# Componentes da edição KDE que dependem da versão exata do KWin: se ainda não foram publicados
+# para o KWin desta versão, a ISO sai sem eles (aviso no log).
+doors-kwin-cantos
+doors-kwin-botoes

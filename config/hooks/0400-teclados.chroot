@@ -9,20 +9,7 @@ XKBOPTIONS="grp:alt_shift_toggle"
 BACKSPACE="guess"
 K
 
-# No KDE (Wayland) quem manda é o kxkbrc: ABNT2 primeiro (padrão), EUA internacional em segundo.
-mkdir -p /etc/xdg
-cat > /etc/xdg/kxkbrc <<'K'
-[Layout]
-Use=true
-LayoutList=br,us
-VariantList=,intl
-DisplayNames=PT,US
-Model=abnt2
-Options=grp:alt_shift_toggle
-ResetOldOptions=true
-K
-
 # ' + c = ç (e não ć): arquivo de teclas mortas do Doors para os usuários novos.
-# O /etc/xdg/plasma-workspace/env/doors-cedilha.sh cria o mesmo arquivo para quem já existia
-# (inclusive usuários do domínio) no próximo login.
+# Na edição KDE, o /etc/xdg/plasma-workspace/env/doors-cedilha.sh cria o mesmo arquivo para quem
+# já existia (inclusive usuários do domínio) no próximo login.
 cp /usr/share/doors/XCompose /etc/skel/.XCompose

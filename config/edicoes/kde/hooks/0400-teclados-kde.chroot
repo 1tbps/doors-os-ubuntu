@@ -1,0 +1,15 @@
+#!/bin/sh
+# Edição KDE: teclados no Plasma (o /etc/default/keyboard vem do hook comum 0400-teclados)
+set -e
+# No KDE (Wayland) quem manda é o kxkbrc: ABNT2 primeiro (padrão), EUA internacional em segundo.
+mkdir -p /etc/xdg
+cat > /etc/xdg/kxkbrc <<'K'
+[Layout]
+Use=true
+LayoutList=br,us
+VariantList=,intl
+DisplayNames=PT,US
+Model=abnt2
+Options=grp:alt_shift_toggle
+ResetOldOptions=true
+K

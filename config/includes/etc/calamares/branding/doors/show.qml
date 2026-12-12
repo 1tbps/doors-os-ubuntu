@@ -14,7 +14,7 @@ Presentation {
         "DoorsOceano", "DoorsOrla", "DoorsPortaencantada", "DoorsPortalinferno", "DoorsTunel"
     ]
     property var frases: [
-        "Bem-vindo ao Doors OS: KDE Plasma sobre o Ubuntu.",
+        "Bem-vindo ao Doors OS, sobre o Ubuntu.",
         "Atualizações e novas versões chegam pela Central de Programas (Discover).",
         "O Timeshift guarda cópias do sistema para voltar atrás se algo der errado.",
         "Chrome, Firefox, Sublime Text e VLC já vêm instalados.",

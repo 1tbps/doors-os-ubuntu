@@ -2,13 +2,22 @@
 # Gera a ISO do Doors OS base Ubuntu. Roda DENTRO do container de build
 # (scripts/builder.sh no Mac, ou o GitHub Actions). Só UEFI, com Secure Boot.
 #
+#   scripts/build.sh [edição]   edição = uma pasta de config/edicoes (padrão: kde)
+#
+# O que é comum a todas as edições fica em config/pacotes, config/includes e config/hooks;
+# o de cada área de trabalho, em config/edicoes/<edição> (pacotes.list, doors.list,
+# doors-se-houver.list, includes/ e hooks/, todos opcionais, e edicao.env).
+#
 #   /doors/repo   este repositório
 #   /doors/build  pasta de trabalho (apagada a cada build)
 #   /doors/isos   onde a ISO fica pronta
 set -euo pipefail
 R=${DOORS_REPO:-/doors/repo}; . "$R/config/doors.env"
+EDICAO=${1:-${DOORS_EDICAO:-kde}}; E=$R/config/edicoes/$EDICAO
+[ -f "$E/edicao.env" ] || { echo "edição desconhecida: $EDICAO (veja config/edicoes)" >&2; exit 1; }
+. "$E/edicao.env"
 W=${DOORS_WORK:-/doors/build}; CH=$W/chroot; IMG=$W/iso; OUT=${DOORS_OUT:-/doors/isos}
-NOME="doors-os-${DOORS_VERSION//\~/-}-amd64"
+NOME="doors-os-${DOORS_VERSION//\~/-}-$EDICAO-amd64"
 BASE=${DOORS_VERSION%%~*}; DEV=""
 case "$DOORS_VERSION" in *~dev*) DEV=" dev ${DOORS_VERSION##*~dev}" ;; esac
 NOME_BONITO="Doors OS $BASE $DOORS_CODENAME$DEV"        # ex.: Doors OS 26.10 Arco dev 1
@@ -16,7 +25,7 @@ ROTULO="Doors OS $BASE $DOORS_CODENAME"
 
 etapa() { echo; echo "=== $(date +%H:%M:%S) $* ==="; }
 no_chroot() { chroot "$CH" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
-lista() { grep -hv '^\s*\(#\|$\)' "$@"; }
+lista() { for f in "$@"; do [ -f "$f" ] && { grep -hv '^\s*\(#\|$\)' "$f" || true; }; done; true; }   # arquivos que não existem são pulados
 desmontar() { for m in dev/pts dev proc sys run; do umount -l "$CH/$m" 2>/dev/null || true; done; }
 
 etapa "1. Sistema base (Ubuntu $UBUNTU_VERSION, $UBUNTU_SUITE)"
@@ -65,7 +74,7 @@ etapa "3. Pacotes"
 no_chroot apt-get update
 no_chroot apt-get install -y ca-certificates
 no_chroot apt-get update   # de novo: os repositórios HTTPS (Sublime, Chrome, Firefox) só leem com os certificados instalados
-no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$R"/config/pacotes/kde.list "$R"/config/pacotes/apps.list "$R"/config/pacotes/corporativo.list)
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$E"/pacotes.list "$R"/config/pacotes/apps.list "$R"/config/pacotes/corporativo.list)
 for p in $(lista "$R/config/pacotes/remover.list"); do
   no_chroot dpkg -s "$p" >/dev/null 2>&1 && no_chroot apt-get purge -y "$p" || true
 done
@@ -79,13 +88,13 @@ no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 no_chroot apt-get update
 # Componentes do Doors (repositório doors-componentes: Digitação, etiqueta, tema, papéis de parede...).
 # Digitação e Corporativo vêm instalados; o instalador remove se a pessoa desmarcar nos Opcionais.
-no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/doors.list")
-# Cantos arredondados e botões redondos (KWin): dependem da versão exata do KWin. Se ainda não
-# foram publicados para o KWin desta versão do Ubuntu, a ISO sai sem eles (aviso no log):
-# rode Actions > Publicar componentes no doors-componentes e monte de novo.
-for p in doors-kwin-cantos doors-kwin-botoes; do
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/doors.list" "$E/doors.list")
+# Componentes da edição que podem ainda não estar publicados para esta versão (na KDE, os
+# doors-kwin-*, que dependem da versão exata do KWin): sem eles a ISO sai, com aviso no log.
+# Para tê-los: Actions > Publicar componentes no doors-componentes, e monte de novo.
+for p in $(lista "$E/doors-se-houver.list"); do
   no_chroot apt-get install -y --no-install-recommends "$p" \
-    || echo "AVISO: $p não está publicado para o KWin desta versão (ISO sai sem ele)" >&2
+    || echo "AVISO: $p não está publicado para esta versão (ISO sai sem ele)" >&2
 done
 # Para testar componentes ainda não publicados: DOORS_DEBS_EXTRA=<pasta com .deb gerados pelo
 # scripts/empacotar.sh do doors-componentes>. Entram por cima dos do APT.
@@ -106,13 +115,15 @@ rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
 
 etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
+[ -d "$E/includes" ] && cp -r --preserve=mode,timestamps,links "$E/includes/." "$CH/"   # os da edição por cima
 sed -i "s/@VERSION@/$BASE $DOORS_CODENAME$DEV/g" "$CH/etc/calamares/branding/doors/branding.desc"
 
 # garantia: nada do sistema pode ficar com outro dono (o sudo se recusa a funcionar)
 chown root:root "$CH" "$CH/etc" "$CH/usr" "$CH/usr/bin" "$CH/usr/lib" "$CH/usr/share" "$CH/etc/xdg" "$CH/etc/calamares"
 
 etapa "5. Hooks"
-for h in "$R"/config/hooks/*.chroot; do
+for h in "$R"/config/hooks/*.chroot "$E"/hooks/*.chroot; do   # comuns, depois os da edição
+  [ -f "$h" ] || continue
   echo "-- $(basename "$h")"; cp "$h" "$CH/tmp/hook"; no_chroot sh -e /tmp/hook; rm -f "$CH/tmp/hook"
 done
 
