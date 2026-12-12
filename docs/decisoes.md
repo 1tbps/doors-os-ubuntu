@@ -15,7 +15,8 @@ Base
 
 Sistema
 - KDE Plasma puro, sem apps de outros ambientes; apps GTK do Doors convertidos para Qt/kdialog.
-- Wayland padrão; sessão X11 opcional enquanto o KDE oferecer. Acesso remoto pelo KRDP.
+- Wayland padrão; sessão X11 instalada enquanto o KDE oferecer (a 26.10 é a última com X11).
+- Acesso remoto: xrdp na sessão X11 (aceita usuários do domínio) e RustDesk/AnyDesk para acesso sem ninguém; o KRDP vem instalado e substitui o xrdp quando a base tiver Plasma 6.9 + Plasma Login Manager com login remoto (bugs KDE 481912 e 527191).
 - BTRFS (@ e @home) com Timeshift; snapshot automático antes de atualizações apt; frequência definida pelo usuário.
 - Sem Snap. Flatpak + Flathub de fábrica. Navegadores em .deb: Google Chrome (padrão, repositório do Google) e Firefox (repositório oficial da Mozilla). Flatpak não por causa do token do certificado. Editor só o Sublime Text.
 - Atualizações e troca de versão só pelo Discover.
@@ -27,7 +28,10 @@ Instalador (Calamares)
 Visual
 - Aparência controlada só pelas Configurações do KDE (sem o Doors Aparência).
 - Global Themes completos Doors Claro e Doors Escuro, com transparência regulável (efeitos Transparência e Desfoque, painel translúcido).
-- Cantos arredondados com borda sólida na cor de destaque na janela ativa e cinza médio, mesma espessura, nas inativas. Sem sombras.
+- Janelas com cantos arredondados de 16 px, sem borda colorida (decidido em 09/12/2026) e sem sombra visível; botões redondos estilo macOS (Sierra Breeze Enhanced, com o mesmo raio).
+- Janelas maximizadas e lado a lado com espaço em volta, estilo macOS (script do KWin doors-espaco-janelas); painel sempre flutuante. Chrome com a barra de título do sistema.
+- Botão Iniciar com a porta do Doors.
+- Ícones: elementary-xfce (base dos temas Doors), Breeze, Papirus, Kora e Colloid; todo tema de ícones busca no Breeze o que falta. Cursores: Bibata (padrão), Breeze e DMZ. Nada de temas de outros ambientes além desses.
 - Papéis de parede do Doors Debian junto com os do KDE. App de boas-vindas no primeiro login.
 
 Reaproveitar do Doors Debian antigo só o que for compatível com Ubuntu/KDE, e do Guia Ubuntu REDE.SP (artefato) o que não for específico do trabalho.
