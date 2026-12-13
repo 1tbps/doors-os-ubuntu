@@ -11,7 +11,8 @@ Presentation {
     property var papeis: [
         "DoorsAurora", "DoorsBibliotecadia", "DoorsBibliotecanoite", "DoorsCidadefuturista", "DoorsCidadegotica",
         "DoorsColina", "DoorsDunas", "DoorsGreenline", "DoorsIlhaflutuante",
-        "DoorsOceano", "DoorsOrla", "DoorsPortaencantada", "DoorsPortalinferno", "DoorsTunel"
+        "DoorsOceano", "DoorsOrla", "DoorsPortaencantada", "DoorsPortalbosque", "DoorsPortalinferno",
+        "DoorsPortalmontanhas", "DoorsTunel"
     ]
     property var frases: [
         "Bem-vindo ao Doors OS, sobre o Ubuntu.",
