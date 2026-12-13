@@ -9,5 +9,7 @@ if [ "$1" = configure ]; then
   fi
   # regras do firewall do Doors: aplica de novo só quando mudaram (as do administrador ficam)
   /usr/lib/doors/firewall --se-mudou >/dev/null 2>&1 || true
+  # regras do polkit do Doors: agora vêm em /usr/share/polkit-1/rules.d (as de antes ficavam no /etc)
+  rm -f /etc/polkit-1/rules.d/45-doors-hotspot.rules /etc/polkit-1/rules.d/45-doors-xrdp.rules
 fi
 exit 0

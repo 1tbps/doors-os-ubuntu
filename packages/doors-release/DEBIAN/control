@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: Doors OS Project <noreply@doors-os.invalid>
 Section: admin
 Priority: important
-Depends: base-files
+Depends: base-files, gpg
 Homepage: https://github.com/1tbps/doors-os-ubuntu
 Description: identificação do Doors OS (nome e versão do sistema)
  Troca o /usr/lib/os-release, o /etc/issue e o /etc/issue.net do Ubuntu pelos do

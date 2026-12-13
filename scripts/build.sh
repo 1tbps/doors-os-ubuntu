@@ -66,9 +66,22 @@ echo "doors" > "$CH/etc/hostname"
 etapa "2. Repositórios extras (Sublime, Chrome, Firefox) e bloqueio do Snap"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/etc/apt/." "$CH/etc/apt/"
 mkdir -p "$CH/etc/apt/keyrings" "$CH/usr/share/keyrings"
-wget -qO "$CH/etc/apt/keyrings/sublimehq-pub.asc" https://download.sublimetext.com/sublimehq-pub.gpg
-wget -qO- https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor > "$CH/usr/share/keyrings/google-chrome.gpg"
-wget -qO "$CH/usr/share/keyrings/packages.mozilla.org.asc" https://packages.mozilla.org/apt/repo-signing-key.gpg
+# Cada chave só entra se for a esperada (impressões digitais conferidas em 2026-12-13); se o
+# fornecedor trocar a chave, a montagem para aqui e a impressão nova é conferida à mão.
+chave() {  # chave URL DESTINO IMPRESSAO-DIGITAL...
+  local t; t=$(mktemp); wget -qO "$t" "$1"
+  local tem; tem=$(gpg --show-keys --with-colons "$t" | awk -F: '/^pub/ { p = 1 } /^fpr/ && p { print $10; p = 0 }' | sort | tr '\n' ' ')
+  local quer; quer=$(printf '%s\n' "${@:3}" | sort | tr '\n' ' ')
+  [ "$tem" = "$quer" ] || { echo "ERRO: chave de $1 não confere: veio [$tem], esperado [$quer]" >&2; exit 1; }
+  case "$2" in *.gpg) gpg --dearmor < "$t" > "$t.gpg"; mv "$t.gpg" "$t" ;; esac
+  install -m 644 "$t" "$2"; rm -f "$t"
+}
+chave https://download.sublimetext.com/sublimehq-pub.gpg "$CH/etc/apt/keyrings/sublimehq-pub.asc" \
+  1EDDE2CDFC025D17F6DA9EC0ADAE6AD28A8F901A 1B64279675A4299DCFC70858CA464A9A222D23D0 EBC733B78AAB352DC773BF857FE2FA12CF6E38F2
+chave https://dl.google.com/linux/linux_signing_key.pub "$CH/usr/share/keyrings/google-chrome.gpg" \
+  EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+chave https://packages.mozilla.org/apt/repo-signing-key.gpg "$CH/usr/share/keyrings/packages.mozilla.org.asc" \
+  35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
 
 etapa "3. Pacotes"
 no_chroot apt-get update
