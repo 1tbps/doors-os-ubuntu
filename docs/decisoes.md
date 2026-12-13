@@ -25,6 +25,7 @@ Sistema
 Instalador (Calamares)
 - Grupos opcionais: NVIDIA proprietário, codecs, fontes Microsoft, Corporativo (domínio, pasta do scanner, VPN SSTP, SSH) e os itens do Guia Ubuntu REDE.SP.
 - Entrada de boot na placa-mãe: "Doors OS (Debian)" e "Doors OS (Ubuntu)" (decidido em 12/12/2026), gravada pelo /usr/lib/doors/efi-nome depois do GRUB; o mesmo nome no BOOTX64.CSV do shim, regravado depois de cada apt. Pela variante e não pela versão, porque a entrada é gravada uma vez só e a versão muda nas atualizações. As atualizações do GRUB não mexem mais na placa-mãe (grub2/update_nvram false).
+- Menu do GRUB com o tema do Doors (pacote doors-grub-tema, do doors-componentes; decidido em 12/12/2026): fundo Túnel subterrâneo antigo, menu à esquerda num painel escuro com desfoque, seleção em âmbar, textos em português e ícones por sistema (distro-grub-themes, GPL-3.0). GRUB_GFXMODE=1920x1080,auto. Sem o pacote, volta ao Breeze.
 
 Visual
 - Aparência controlada só pelas Configurações do KDE (sem o Doors Aparência).
