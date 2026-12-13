@@ -28,6 +28,8 @@ modemmanager
 network-manager-l10n
 wget
 rsync
+gpg
+gpg-agent
 spice-vdagent
 qemu-guest-agent
 language-pack-pt
