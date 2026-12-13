@@ -3,7 +3,7 @@ FROM ubuntu:26.10
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
       debootstrap ubuntu-keyring squashfs-tools xorriso mtools dosfstools \
-      ca-certificates wget gnupg zstd xz-utils gnu-coreutils \
+      ca-certificates wget gnupg zstd xz-utils qt6-l10n-tools gnu-coreutils \
       git \
     && rm -rf /var/lib/apt/lists/*
 # git: usado pelos scripts de build (os ícones Kora e Colloid agora vêm do doors-componentes;
