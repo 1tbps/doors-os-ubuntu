@@ -1,6 +1,8 @@
 ---
 componentName:   doors
-welcomeStyleCalamares: true
+# false: título curto "Bem-vindo ao instalador de Doors OS ..." (true punha "instalador Calamares para"
+# e o título quebrava em duas linhas)
+welcomeStyleCalamares: false
 welcomeExpandingLogo: true
 windowExpanding: normal
 windowSize: 800px,580px
