@@ -130,6 +130,12 @@ etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
 [ -d "$E/includes" ] && cp -r --preserve=mode,timestamps,links "$E/includes/." "$CH/"   # os da edição por cima
 sed -i "s/@VERSION@/$BASE $DOORS_CODENAME$DEV/g" "$CH/etc/calamares/branding/doors/branding.desc"
+# Tradução pt_BR do instalador com as frases do Doors ("Bem-vindo ao instalador do...", "Este
+# programa vai fazer algumas perguntas..."), a partir da tradução da mesma versão do Calamares
+# (do Calamares no GitHub: a versão do Ubuntu só muda o empacotamento). Se falhar, a ISO sai
+# com a tradução oficial.
+cal=$(chroot "$CH" dpkg-query -W -f='${Version}' calamares)
+"$R/scripts/traducao-instalador.sh" "https://raw.githubusercontent.com/calamares/calamares/v${cal%%-*}/lang/calamares_pt_BR.ts" "$CH/usr/share/calamares/lang/calamares_pt_BR.qm"
 
 # garantia: nada do sistema pode ficar com outro dono (o sudo se recusa a funcionar)
 chown root:root "$CH" "$CH/etc" "$CH/usr" "$CH/usr/bin" "$CH/usr/lib" "$CH/usr/share" "$CH/etc/xdg" "$CH/etc/calamares"
