@@ -10,6 +10,8 @@ grub-efi-amd64
 grub-theme-breeze
 grub-theme-starfield
 mokutil
+# troca a entrada "doors" da placa-mãe por "Doors OS (Ubuntu)" (/usr/lib/doors/efi-nome)
+efibootmgr
 os-prober
 btrfs-progs
 # initramfs comprimido com zstd (sem ele o update-initramfs avisa "No zstd")
