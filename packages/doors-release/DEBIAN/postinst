@@ -7,5 +7,7 @@ if [ "$1" = configure ]; then
     rm -f /etc/os-release
     ln -s ../usr/lib/os-release /etc/os-release
   fi
+  # regras do firewall do Doors: aplica de novo só quando mudaram (as do administrador ficam)
+  /usr/lib/doors/firewall --se-mudou >/dev/null 2>&1 || true
 fi
 exit 0
