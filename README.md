@@ -45,13 +45,3 @@ opções do `.github/workflows/montar-iso.yml`. A ISO sai como `doors-os-<versã
 **Run workflow**. Uns 40 minutos depois a ISO aparece em **Releases**, dividida em partes de
 até 1,9 GB (as instruções para juntar estão na própria Release). Cada envio de mudança no
 ramo `main` também monta uma ISO nova (para não montar, escreva [skip ci] na mensagem).
-
-**No Mac (Docker Desktop):** no Terminal, dentro da pasta do repositório:
-
-```
-scripts/builder.sh
-```
-
-A ISO pronta fica em `~/Projetos/doors-os-ubuntu-isos`.
-
-**Testar:** máquina virtual no UTM com UEFI e Secure Boot (a ISO só dá boot em UEFI).
