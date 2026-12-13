@@ -32,6 +32,8 @@ spice-vdagent
 qemu-guest-agent
 language-pack-pt
 language-pack-kde-pt
+# nomes das pastas pessoais em português (Projetos, Documentos...): no Ubuntu a tradução do xdg-user-dirs fica aqui
+language-pack-gnome-pt
 locales
 keyboard-configuration
 cups
