@@ -115,7 +115,17 @@ pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
     anydesk) echo anydesk ;;
     epic) echo epic-games-launcher ;;
     digitacao) echo doors-digitacao ;;
+    jogos) echo gamemode mangohud protonup-qt ;;
   esac
+}
+
+# "terminal:git,htop" só pode pedir pacotes do próprio grupo. Sem isso, o que vem depois dos
+# dois-pontos ia direto para o apt-get, e uma opção do apt (-o...) rodaria comandos como root.
+so_valido() {  # so_valido ID PACOTE...
+  g=" $(pacotes "$1") "; shift
+  for p; do
+    case "$g" in *" $p "*) ;; *) echo "pacote fora do grupo: $p" >&2; return 1 ;; esac
+  done
 }
 
 tem_nvidia() { grep -qs 0x10de /sys/bus/pci/devices/*/vendor; }   # 10de = NVIDIA
@@ -163,22 +173,34 @@ internet() {
   return 1
 }
 
-repo() {  # repo NOME CHAVE-URL LINHAS-DO-SOURCES
-  wget -q -T 20 -O "/usr/share/keyrings/$1.asc" "$2" || return 1
-  printf '%b' "$3" > "/etc/apt/sources.list.d/$1.sources"
+repo() {  # repo NOME CHAVE-URL IMPRESSAO-DIGITAL LINHAS-DO-SOURCES
+  # A chave só é aceita se for a esperada (impressão digital conferida): se o site for
+  # trocado, o repositório não entra no sistema.
+  t=$(mktemp) || return 1
+  if ! wget -q -T 20 -O "$t" "$2" || ! chave_confere "$t" "$3"; then
+    echo "chave de $1 não confere com a esperada ($3)" >&2; rm -f "$t"; return 1
+  fi
+  install -m 644 "$t" "/usr/share/keyrings/$1.asc"; rm -f "$t"
+  printf '%b' "$4" > "/etc/apt/sources.list.d/$1.sources"
+}
+
+chave_confere() {  # chave_confere ARQUIVO IMPRESSAO-DIGITAL: a chave do arquivo é só a esperada
+  f=$(gpg --show-keys --with-colons "$1" 2>/dev/null | awk -F: '/^pub/ { p = 1 } /^fpr/ && p { print $10; p = 0 }')
+  [ "$f" = "$2" ]
 }
 
 um() {  # instala um opcional; 0 = deu certo
   id=${1%%:*}; so=""; case "$1" in *:*) so=$(echo "${1#*:}" | tr ',' ' ') ;; esac
+  if [ -n "$so" ]; then (set -f; so_valido "$id" $so) || return 1; fi
   case "$id" in
     nvidia)      apt_progresso install -y ubuntu-drivers-common && ubuntu-drivers install ;;
     fontes-ms)   echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | debconf-set-selections
                  apt_progresso install -y ttf-mscorefonts-installer ;;
     corporativo) do_doors doors-corporativo ;;
-    onlyoffice)  repo onlyoffice https://download.onlyoffice.com/GPG-KEY-ONLYOFFICE \
+    onlyoffice)  repo onlyoffice https://download.onlyoffice.com/GPG-KEY-ONLYOFFICE E09CA29F6E178040EF22B4098320CA65CB2DE8E5 \
                    'Types: deb\nURIs: https://download.onlyoffice.com/repo/debian\nSuites: squeeze\nComponents: main\nSigned-By: /usr/share/keyrings/onlyoffice.asc\n' \
                  && apt_progresso update && apt_progresso install -y onlyoffice-desktopeditors ;;
-    anydesk)     repo anydesk https://keys.anydesk.com/repos/DEB-GPG-KEY \
+    anydesk)     repo anydesk https://keys.anydesk.com/repos/DEB-GPG-KEY 06B5EA2FAE208E7CDA9761DCA2FB21D5A8772835 \
                    'Types: deb\nURIs: http://deb.anydesk.com/\nSuites: all\nComponents: main\nSigned-By: /usr/share/keyrings/anydesk.asc\n' \
                  && apt_progresso update && apt_progresso install -y anydesk ;;
     terminal)    apt_progresso install -y ${so:-git curl htop tmux vim fzf ripgrep bat} ;;
