@@ -1,9 +1,11 @@
 # Doors OS: regras para quem mexe neste repositório
 
 - Responder sempre em português.
-- **Toda correção feita aqui deve ser feita também no `doors-os-debian`, e vice-versa, no mesmo trabalho.**
+- **Toda correção feita aqui deve ser feita também no `doors-os-debian` e no `doors-os-pop`, e vice-versa, no mesmo trabalho.**
+  O `doors-os-pop` (COSMIC, Ubuntu 26.04 + Pop!_OS) tem a sua tabela de diferenças no CLAUDE.md dele: o que é
+  do KDE (tema, doors-kwin-*, Calamares) não se aplica a ele.
   - Se a correção é de um componente comum (Digitação, etiqueta, tema, papéis de parede, Corporativo...),
-    ela vai para o `doors-componentes`, que serve às duas distribuições de uma vez.
+    ela vai para o `doors-componentes`, que serve a todas as distribuições de uma vez.
   - Se é da distribuição (config/, scripts/, packages/doors-release), aplique nas duas, respeitando as
     diferenças de base:
 

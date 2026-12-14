@@ -3,12 +3,12 @@ Doors OS - Base Ubuntu: distribuição Linux própria do Fernando, sucessora do 
 Regras de trabalho
 - Responder sempre em português, uma resposta por vez.
 - Testes em VM só depois de juntar um lote razoável de alterações.
-- Toda correção feita aqui vale também para o doors-os-debian (e vice-versa), no mesmo trabalho: o que for comum às duas vai para o doors-componentes; o que for da distribuição, nas duas, respeitando as diferenças de base (veja CLAUDE.md).
+- Toda correção feita aqui vale também para o doors-os-debian e o doors-os-pop (e vice-versa), no mesmo trabalho: o que for comum vai para o doors-componentes; o que for da distribuição, em todas, respeitando as diferenças de base (veja CLAUDE.md).
 
 Base
 - Acompanha as versões semestrais do Ubuntu (hoje 26.10). Só amd64, kernel padrão do Ubuntu, Secure Boot ligado.
 - Versão: mesmo número do Ubuntu + codinome de tipos de porta em ordem alfabética (26.10 Arco, 27.04 Báscula...). A mesma lista do Doors base Debian, mas cada distribuição anda no seu ritmo (o codinome não precisa coincidir entre elas). Em desenvolvimento: "26.10 Arco dev N" (pacotes 26.10~devN). Depois do final: 26.10.1, 26.10.2...
-- Repositórios: doors-os-ubuntu (código da distribuição), doors-componentes (peças comuns às versões do Doors: Digitação, etiquetas Linux e Windows, Corporativo, tema, papéis de parede, arte...) doors-os-apt (pacotes das duas distribuições, GitHub Pages: pool/comum para o que serve a todas, pool/<suíte> para o de cada uma) e, quando for recriado, doors-os-debian. Só esses quatro: nada de repositórios antigos guardados apontando para outros. Os componentes chegam à ISO e às máquinas pelo APT; cada pacote tem versão própria, por data.
+- Repositórios: doors-os-ubuntu (código da distribuição), doors-componentes (peças comuns às versões do Doors: Digitação, etiquetas Linux e Windows, Corporativo, tema, papéis de parede, arte...) doors-os-apt (pacotes das duas distribuições, GitHub Pages: pool/comum para o que serve a todas, pool/<suíte> para o de cada uma) doors-os-debian e doors-os-pop (a versão COSMIC, base Pop!_OS 26.04, decidida em 13/12/2026). Só esses cinco: nada de repositórios antigos guardados apontando para outros. Os componentes chegam à ISO e às máquinas pelo APT; cada pacote tem versão própria, por data.
 - Apagados: doors-os (Doors Debian antigo; histórico guardado num git bundle) e doors-os-ubuntu-apt. O doors-os-apt é recriado vazio com o mesmo nome (o antigo era do Debian, com outra chave). O Doors Debian será recriado do zero no doors-os-debian, usando os mesmos componentes.
 - Só do Ubuntu 26.04 em diante; nada de compatibilidade com versões antigas.
 - Doors Digitação em Python + Qt 6 para todas as versões (a versão Rust/GTK4 fica só no histórico).
