@@ -39,3 +39,12 @@ componentes de novo antes de montar a ISO (senão ela sai sem cantos arredondado
   `DOORS_APT_CHAVE`, subir a versão e publicar.
 - Em caso de vazamento: publicar a revogação, gerar chave nova e distribuí-la num `doors-release`
   assinado ainda com a antiga (se ela continuar confiável); senão, a chave nova vai à mão nas máquinas.
+
+## Chave do GitHub CLI
+
+O `doors-release` traz também o repositório do GitHub CLI (`gh`) e a chave publicada pelo GitHub em
+https://cli.github.com/packages/githubcli-archive-keyring.gpg (cópia em
+`packages/doors-release/raiz/usr/share/keyrings/githubcli-archive-keyring.gpg`, conferida em 13/12/2026).
+Ela tem duas chaves: `7F38 BBB5 9D06 4DBC B3D8  4D72 5612 B364 6231 3325`, sem validade, que é a que
+assina hoje, e a antiga `2C61 0620 1985 B60E 6C7A  C873 23F3 D4EA 7571 6059`, vencida em 05/09/2026.
+Se o GitHub trocar a chave, baixe a nova para o mesmo lugar, suba a versão e publique.
