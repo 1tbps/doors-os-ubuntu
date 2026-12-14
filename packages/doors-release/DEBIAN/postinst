@@ -11,5 +11,12 @@ if [ "$1" = configure ]; then
   /usr/lib/doors/firewall --se-mudou >/dev/null 2>&1 || true
   # regras do polkit do Doors: agora vêm em /usr/share/polkit-1/rules.d (as de antes ficavam no /etc)
   rm -f /etc/polkit-1/rules.d/45-doors-hotspot.rules /etc/polkit-1/rules.d/45-doors-xrdp.rules
+  # repositório do GitHub CLI: agora vem no github-cli.sources do Doors. Desliga o que tenha sido
+  # posto à mão (o github-cli.list das instruções do GitHub): o mesmo repositório com outra chave no
+  # Signed-By faz o apt update parar com erro
+  for f in /etc/apt/sources.list.d/*.list; do
+    [ -f "$f" ] && grep -q '^[[:space:]]*deb.*cli\.github\.com/packages' "$f" || continue
+    sed -i 's|^\([[:space:]]*deb.*cli\.github\.com/packages.*\)$|# (desligado pelo doors-release: veja github-cli.sources) \1|' "$f"
+  done
 fi
 exit 0
