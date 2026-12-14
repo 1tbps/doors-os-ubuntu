@@ -14,6 +14,20 @@ Distribuição Linux com KDE Plasma puro sobre o Ubuntu, sucessora do Doors OS b
 
 As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 
+## Telas
+
+Doors OS 26.10 Arco dev 15, na sessão ao vivo do pendrive (máquina virtual, 1920×1080). O papel de parede
+muda a cada vez que o pendrive liga.
+
+| | |
+|---|---|
+| ![Área de trabalho](docs/telas/02-area-de-trabalho.png) | ![Menu Iniciar](docs/telas/03-menu.png) |
+| Área de trabalho | Menu Iniciar |
+| ![Arquivos (Dolphin)](docs/telas/04-arquivos.png) | ![Terminal com o fastfetch](docs/telas/05-terminal.png) |
+| Arquivos (Dolphin) | Terminal com o fastfetch |
+| ![Instalador](docs/telas/06-instalador.png) | ![Tela de inicialização](docs/telas/01-inicializacao.png) |
+| Instalador | Tela de inicialização |
+
 ## Estrutura
 
 | Caminho | Conteúdo |
