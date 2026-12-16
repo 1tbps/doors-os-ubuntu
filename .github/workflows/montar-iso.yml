@@ -68,7 +68,6 @@ jobs:
           tag="v${DOORS_VERSION//\~/-}-$EDICAO"
           titulo="Doors OS $base $DOORS_CODENAME$dev ($EDICAO_NOME)"
           cd /mnt/doors/isos
-          hash=$(cut -d' ' -f1 "$ISO.sha256")
           cat > notas.md <<N
           ISO de teste: **$titulo** (base Ubuntu $UBUNTU_VERSION), montada em $(date -u +%d/%m/%Y).
 
@@ -77,10 +76,11 @@ jobs:
           - **Mac ou Linux** (no Terminal; no Mac do Fernando, baixe para ~/Projetos): \`cat $ISO.parte* > $ISO\`
           - **Windows** (no Prompt de Comando): \`copy /b $ISO.parte0 + $ISO.parte1 $ISO\` (inclua todas as partes, em ordem)
 
-          Para conferir (na pasta da ISO; deve aparecer OK):
+          Para conferir (com o arquivo \`.sha256\` na mesma pasta da ISO; deve aparecer OK):
 
-          - **Mac ou Linux**: \`echo "$hash  $ISO" | shasum -a 256 -c\`
-          - **Windows**: \`powershell -c "if ((Get-FileHash $ISO).Hash -eq '$hash') {'OK'} else {'ERRO: ISO diferente'}"\`
+          - **Mac**: \`shasum -a 256 -c $ISO.sha256\`
+          - **Linux**: \`sha256sum -c $ISO.sha256\`
+          - **Windows**: \`powershell -c "if ((Get-FileHash $ISO).Hash -eq (Get-Content $ISO.sha256).Split(' ')[0]) {'OK'} else {'ERRO: ISO diferente'}"\`
           N
           gh release delete "$tag" --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
