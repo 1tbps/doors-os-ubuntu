@@ -38,6 +38,8 @@ language-pack-kde-pt
 language-pack-gnome-pt
 locales
 keyboard-configuration
+# teclado ABNT2 também no terminal de texto (TTY), como no Debian
+console-setup
 cups
 bluez
 # reconhecer celulares no USB (MTP); sem ele o udev registra erro do mtp-probe
