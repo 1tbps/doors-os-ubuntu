@@ -1,6 +1,7 @@
 # Monta a ISO do Doors OS nos computadores do GitHub e publica na página de Releases.
 # Para rodar: aba Actions > Montar ISO > Run workflow (dá para fazer pelo celular), escolhendo
-# a edição (uma pasta de config/edicoes). O envio para o main monta a edição KDE.
+# a edição (uma pasta de config/edicoes). Só monta quando alguém manda
+# (decidido em 17/12/2026): mesclar no main não monta a ISO sozinho.
 name: Montar ISO
 
 on:
@@ -11,9 +12,6 @@ on:
         default: kde
         type: choice
         options: [ kde ]
-  push:
-    branches: [ main, claude/arco-dev1 ]
-    paths: [ "config/**", "scripts/**", "builder/**", ".github/workflows/montar-iso.yml" ]
 
 permissions:
   contents: write

@@ -57,5 +57,5 @@ opções do `.github/workflows/montar-iso.yml`. A ISO sai como `doors-os-<versã
 
 **Pelo GitHub (de qualquer lugar, até pelo celular):** aba **Actions** > **Montar ISO** >
 **Run workflow**. Uns 40 minutos depois a ISO aparece em **Releases**, dividida em partes de
-até 1,9 GB (as instruções para juntar estão na própria Release). Cada envio de mudança no
-ramo `main` também monta uma ISO nova (para não montar, escreva [skip ci] na mensagem).
+até 1,9 GB (as instruções para juntar estão na própria Release). Mesclar mudanças no ramo
+`main` não monta ISO: ela só é montada quando você manda.
