@@ -49,11 +49,14 @@ jobs:
             doors-ubuntu-builder bash /doors/repo/scripts/build.sh "$EDICAO" 2>&1 | tee /mnt/doors/isos/build.log
           sudo chown -R "$USER" /mnt/doors/isos
 
-      - name: Dividir em partes de até 1,9 GB (limite de 2 GB do GitHub)
+      - name: Dividir em partes iguais de até 1,9 GB (limite de 2 GB do GitHub)
         run: |
           cd /mnt/doors/isos
           iso=$(ls *.iso); echo "ISO=$iso" >> "$GITHUB_ENV"
-          split -b 1900M -d -a 1 "$iso" "$iso.parte"
+          # Partes do mesmo tamanho: o menor número de partes em que nenhuma passa de 1900 MB
+          max=$((1900 * 1024 * 1024)); tamanho=$(stat -c %s "$iso")
+          partes=$(( (tamanho + max - 1) / max ))
+          split -n "$partes" -d -a 1 "$iso" "$iso.parte"
           ls -lh
 
       - name: Publicar na Release
@@ -66,6 +69,7 @@ jobs:
           tag="v${DOORS_VERSION//\~/-}-$EDICAO"
           titulo="Doors OS $base $DOORS_CODENAME$dev ($EDICAO_NOME)"
           cd /mnt/doors/isos
+          partes_windows=$(ls "$ISO".parte* | paste -sd + | sed 's/+/ + /g')
           cat > notas.md <<N
           ISO de teste: **$titulo** (base Ubuntu $UBUNTU_VERSION), montada em $(date -u +%d/%m/%Y).
 
@@ -80,7 +84,7 @@ jobs:
           **Windows** (no Prompt de Comando; inclua todas as partes, em ordem):
 
           \`\`\`
-          copy /b $ISO.parte0 + $ISO.parte1 $ISO
+          copy /b $partes_windows $ISO
           \`\`\`
 
           Para conferir (com o arquivo \`.sha256\` na mesma pasta da ISO; deve aparecer OK):
