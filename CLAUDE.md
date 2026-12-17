@@ -19,5 +19,6 @@
 
   - No fim, diga o que foi aplicado em cada uma e o que não se aplicava (e por quê).
 - O que é de uma área de trabalho fica em `config/edicoes/<edição>` (hoje só `kde`).
-- Commits que não devem montar ISO levam `[skip ci]` na mensagem.
+- A ISO só é montada quando o Fernando manda (Actions > Montar ISO > Run workflow); mesclar no main
+  não monta nada. Os workflows de publicar também são só manuais.
 - Decisões completas: `docs/decisoes.md`.
