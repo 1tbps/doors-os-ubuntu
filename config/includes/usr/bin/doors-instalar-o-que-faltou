@@ -59,6 +59,15 @@ instalar() {  # instalar ID...
     fi
   fi
   rm -f "$log"
+  case " $* " in *" etiqueta "*) $OP instalado etiqueta && mostrar_etiqueta ;; esac
+}
+
+# No COSMIC a etiqueta é o conky, que só abre sozinho no próximo login: abre já
+mostrar_etiqueta() {
+  case ":${XDG_CURRENT_DESKTOP:-}:" in *:COSMIC:*) ;; *) return 0 ;; esac
+  command -v conky >/dev/null || return 0
+  pgrep -u "$(id -u)" -f doors/etiqueta/conky.conf >/dev/null && return 0
+  setsid conky -q -c /usr/share/doors/etiqueta/conky.conf >/dev/null 2>&1 &
 }
 
 # O pkexec roda como root: "kill -0" não serve para saber se ele terminou
