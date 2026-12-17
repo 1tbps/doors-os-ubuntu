@@ -17,6 +17,8 @@ GRUPOS = {
     "corporativo": ['doors-corporativo'],
     "onlyoffice": ['onlyoffice-desktopeditors'],
     "anydesk": ['anydesk'],
+    "remmina": ['remmina'],
+    "thincast": ['thincast'],
     "steam": ['steam'],
     "epic": ['epic-games-launcher'],
     "jogos": ['gamemode', 'mangohud', 'protonup-qt'],

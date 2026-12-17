@@ -13,13 +13,13 @@
 #   opcionais nome ID           nome bonito do opcional
 #   opcionais descricao ID      uma linha explicando o opcional
 #
-# IDs: nvidia fontes-ms corporativo onlyoffice anydesk steam epic jogos terminal rede dev digitacao
+# IDs: nvidia fontes-ms corporativo onlyoffice anydesk remmina thincast steam epic jogos terminal rede dev digitacao etiqueta
 # Um ID pode vir com só parte dos pacotes do grupo: "terminal:git,htop".
 PEND=/var/lib/doors/opcionais-pendentes
 # Cópia dos pacotes do Doors que já vêm no sistema: se a pessoa desmarcou na instalação,
 # dá para instalar de novo depois, mesmo sem internet.
 LOCAL=/var/lib/doors/pacotes
-TODOS="nvidia fontes-ms corporativo onlyoffice anydesk steam epic jogos terminal rede dev digitacao"
+TODOS="nvidia fontes-ms corporativo onlyoffice anydesk remmina thincast steam epic jogos terminal rede dev digitacao etiqueta"
 export DEBIAN_FRONTEND=noninteractive
 
 # apt-get que também escreve o andamento na saída (linhas "dlstatus:" e "pmstatus:"),
@@ -75,9 +75,11 @@ nome() {
   case "${1%%:*}" in
     nvidia) echo "Driver da NVIDIA" ;; fontes-ms) echo "Fontes da Microsoft" ;;
     corporativo) echo "Corporativo" ;; onlyoffice) echo "OnlyOffice" ;; anydesk) echo "AnyDesk" ;;
+    remmina) echo "Remmina" ;; thincast) echo "Thincast" ;;
     steam) echo "Steam" ;; epic) echo "Epic Games" ;; jogos) echo "Ferramentas de jogos" ;;
     terminal) echo "Ferramentas de terminal" ;; rede) echo "Ferramentas de rede" ;;
-    dev) echo "Desenvolvimento" ;; digitacao) echo "Doors Digitação" ;; *) echo "$1" ;;
+    dev) echo "Desenvolvimento" ;; digitacao) echo "Doors Digitação" ;;
+    etiqueta) echo "Etiqueta no papel de parede" ;; *) echo "$1" ;;
   esac
 }
 
@@ -88,6 +90,8 @@ descricao() {
     corporativo) echo "Entrar no domínio, Pasta do scanner e VPN SSTP" ;;
     onlyoffice) echo "Textos, planilhas e apresentações compatíveis com o Office" ;;
     anydesk) echo "Acesso remoto AnyDesk" ;;
+    remmina) echo "Conexão a outros computadores: Windows (RDP), VNC e SSH" ;;
+    thincast) echo "Área de Trabalho Remota do Windows (RDP) mais completa e fluida" ;;
     steam) echo "Loja e jogos da Steam, com o Proton para jogos de Windows" ;;
     epic) echo "Loja e jogos da Epic Games (cliente oficial para Linux, versão prévia)" ;;
     jogos) echo "GameMode, MangoHud (FPS na tela) e ProtonUp-Qt" ;;
@@ -95,6 +99,7 @@ descricao() {
     rede) echo "nmap, tcpdump, traceroute, dig e whois" ;;
     dev) echo "Python (pip), Node.js e compiladores" ;;
     digitacao) echo "Curso de digitação com lições e jogos" ;;
+    etiqueta) echo "Nome do computador, IP e patrimônio no canto da tela" ;;
   esac
 }
 
@@ -113,8 +118,11 @@ pacotes() {  # pacotes do grupo (os mesmos da tela do instalador)
     corporativo) echo doors-corporativo ;;
     onlyoffice) echo onlyoffice-desktopeditors ;;
     anydesk) echo anydesk ;;
+    remmina) echo remmina remmina-plugin-rdp remmina-plugin-vnc remmina-plugin-secret ;;
     epic) echo epic-games-launcher ;;
     digitacao) echo doors-digitacao ;;
+    # no KDE a etiqueta é o widget do Plasma (só o doors-etiqueta); no COSMIC quem mostra é o conky
+    etiqueta) if tem cosmic-session; then echo doors-etiqueta conky-std; else echo doors-etiqueta; fi ;;
     jogos) echo gamemode mangohud protonup-qt ;;
   esac
 }
@@ -134,6 +142,7 @@ instalado() {
   case "${1%%:*}" in
     nvidia) dpkg-query -W -f='${Package} ${Status}\n' 'nvidia-driver-*' 2>/dev/null | grep -q 'install ok installed' ;;
     steam)  tem_flatpak com.valvesoftware.Steam && tem steam-devices ;;
+    thincast) tem_flatpak com.thincast.client ;;
     jogos)  tem gamemode mangohud && tem_flatpak net.davidotek.pupgui2 ;;
     *) tem $(pacotes "$1") ;;
   esac
@@ -203,10 +212,13 @@ um() {  # instala um opcional; 0 = deu certo
     anydesk)     repo anydesk https://keys.anydesk.com/repos/DEB-GPG-KEY 06B5EA2FAE208E7CDA9761DCA2FB21D5A8772835 \
                    'Types: deb\nURIs: http://deb.anydesk.com/\nSuites: all\nComponents: main\nSigned-By: /usr/share/keyrings/anydesk.asc\n' \
                  && apt_progresso update && apt_progresso install -y anydesk ;;
+    remmina)     apt_progresso install -y $(pacotes remmina) ;;
+    thincast)    flatpak_progresso com.thincast.client ;;   # do Flathub, como a Steam
     terminal)    apt_progresso install -y ${so:-git curl htop tmux vim fzf ripgrep bat} ;;
     rede)        apt_progresso install -y ${so:-nmap tcpdump traceroute bind9-dnsutils whois} ;;
     dev)         apt_progresso install -y ${so:-python3-pip nodejs npm build-essential} ;;
     digitacao)   do_doors doors-digitacao ;;
+    etiqueta)    apt_progresso install -y --no-install-recommends $(pacotes etiqueta) ;;
     steam)       apt_progresso install -y steam-devices && flatpak_progresso com.valvesoftware.Steam ;;
     epic)        d=$(mktemp -d)
                  baixar_progresso "$EPIC_DEB" "$d/EpicGamesLauncher-x86_64.deb" \
