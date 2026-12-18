@@ -25,6 +25,7 @@ Sistema
 Instalador (Calamares)
 - Grupos opcionais: NVIDIA proprietário, codecs, fontes Microsoft, Corporativo (domínio, pasta do scanner, VPN SSTP, SSH), Remmina e Thincast (conexão a outros computadores; o Thincast pelo Flathub, desde 17/12/2026) e os itens do Guia Ubuntu REDE.SP.
 - Entrada de boot na placa-mãe: "Doors OS (Debian)" e "Doors OS (Ubuntu)" (decidido em 12/12/2026), gravada pelo /usr/lib/doors/efi-nome depois do GRUB; o mesmo nome no BOOTX64.CSV do shim, regravado depois de cada apt. Pela variante e não pela versão, porque a entrada é gravada uma vez só e a versão muda nas atualizações. As atualizações do GRUB não mexem mais na placa-mãe (grub2/update_nvram false).
+- Menu do GRUB só com dual boot (decidido em 18/12/2026, como no Doors Pop, onde o menu fica escondido): o /etc/default/grub.d/99-doors-tema.cfg roda o os-prober a cada update-grub; com outro sistema no computador, menu visível por 5 segundos; só com o Doors, escondido (GRUB_TIMEOUT_STYLE=hidden, GRUB_TIMEOUT=0; abre segurando Shift ou Esc).
 - Menu do GRUB com o tema do Doors (pacote doors-grub-tema, do doors-componentes; decidido em 12/12/2026): fundo Túnel subterrâneo antigo, menu à esquerda num painel escuro com desfoque, seleção em âmbar, textos em português e ícones por sistema (distro-grub-themes, GPL-3.0). GRUB_GFXMODE=1920x1080,auto. Sem o pacote, volta ao Breeze.
 
 Visual
