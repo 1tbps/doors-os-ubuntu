@@ -1,6 +1,11 @@
 # Sistema base e boot (Secure Boot pelo shim e GRUB assinados do Ubuntu)
 ubuntu-minimal
 ubuntu-standard
+# vinham pelo ubuntu-standard, que só os recomenda: confinamento de serviços, editor e ajuda do terminal
+apparmor
+nano
+bash-completion
+command-not-found
 linux-generic
 casper
 shim-signed
