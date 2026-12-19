@@ -1,9 +1,23 @@
 # Aplicativos de fábrica fora do KDE
 flatpak
+# associações de arquivo dos apps Flatpak (o flatpak só o recomenda)
+desktop-file-utils
 timeshift
 sublime-text
 calamares
 vlc
+# VLC em português, pastas da rede Windows (smb://) e outros acessos (os demais plugins do VLC ficam de fora)
+vlc-l10n
+vlc-plugin-samba
+vlc-plugin-access-extra
+# .rar e .7z no Ark
+7zip
+unar
+# formatar e reparar pendrives e HDs NTFS e exFAT (Gerenciador de partições, Discos)
+ntfs-3g
+exfatprogs
+# ícones SVG nos programas GTK (o Papirus é todo em SVG)
+librsvg2-common
 # Codecs de fábrica (o VLC já traz os dele; estes servem para o resto do sistema).
 # Sem ubuntu-restricted-extras porque ele puxa as fontes da Microsoft, que são opcionais.
 libavcodec-extra
@@ -18,9 +32,35 @@ firefox
 cups
 hplip
 printer-driver-all
+# o printer-driver-all só recomenda os drivers: com --no-install-recommends eles vêm um a um
+printer-driver-brlaser
+printer-driver-c2050
+printer-driver-c2esp
+printer-driver-cjet
+printer-driver-dymo
+printer-driver-escpr
+printer-driver-foo2zjs
+printer-driver-fujixerox
+printer-driver-gutenprint
+printer-driver-indexbraille
+printer-driver-m2300w
+printer-driver-min12xxw
+printer-driver-oki
+printer-driver-pnm2ppa
+printer-driver-postscript-hp
+printer-driver-ptouch
+printer-driver-pxljr
+printer-driver-sag-gdi
+printer-driver-splix
 sane-airscan
+# impressoras e scanners USB sem driver (IPP pelo USB) e configurar impressora sem senha de root
+ipp-usb
+cups-pk-helper
 # Acesso remoto pela sessão X11 (ponte até o KRDP sem ninguém logado)
 xrdp
+# sem o xorgxrdp o xrdp aceita a conexão mas não abre a sessão; o pipewire-module-xrdp leva o som
+xorgxrdp
+pipewire-module-xrdp
 # Doors Digitação (pacote doors-digitacao, do doors-componentes): dependências já no sistema
 python3-pyqt6
 python3-pyqt6.qtmultimedia

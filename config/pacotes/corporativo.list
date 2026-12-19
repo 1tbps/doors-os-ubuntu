@@ -17,3 +17,7 @@ dbus-bin
 # VPN SSTP (a tela de configuração já vem no plasma-nm)
 sstp-client
 network-manager-sstp
+# VPN PPTP, padrões do Kerberos (/etc/krb5.conf) e o samba-tool
+network-manager-pptp
+krb5-config
+python3-samba
