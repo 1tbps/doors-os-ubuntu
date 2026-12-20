@@ -15,6 +15,11 @@ wget -qO "$t/pt_BR.ts" "$URL" || aviso "não consegui baixar $URL"
 trocas=(
   'Welcome to the %1 installer&lt;/h1&gt;|&lt;h1&gt;Bem-vindo ao instalador do %1&lt;/h1&gt;'
   'This program will ask you some questions and set up %2 on your computer.|Este programa vai fazer algumas perguntas e instalar o %2 no computador.'
+  # a mesma frase nas duas bases: o Calamares do Ubuntu (3.3) traz "Formatar o disco / isso vai
+  # excluir" e o do Debian (3.4) "Apagar disco / Isto excluirá"
+  'Erase disk&lt;/strong&gt;&lt;br/&gt;This will &lt;font color="red"&gt;delete&lt;/font&gt; all data currently present|&lt;strong&gt;Apagar disco&lt;/strong&gt;&lt;br/&gt;Isto &lt;font color="red"&gt;excluirá&lt;/font&gt; todos os dados presentes atualmente no dispositivo de armazenamento selecionado.'
+  # a tradução oficial perdeu o %: o resumo mostrava "Configure timezone para 1"
+  '<source>Set timezone to %1.</source>|Definir o fuso horário para %1.'
 )
 for tr in "${trocas[@]}"; do
   orig=${tr%%|*}; novo=${tr#*|}
