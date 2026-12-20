@@ -186,9 +186,7 @@ loadfont unicode
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
 if [ -e /boot/grub/themes/doors/theme.txt ]; then
-  loadfont /boot/grub/themes/doors/noto-sans-22.pf2
-  loadfont /boot/grub/themes/doors/noto-sans-24.pf2
-  loadfont /boot/grub/themes/doors/dejavu-sans-mono-16.pf2
+  for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done
   insmod gfxterm
   insmod jpeg
   insmod png
