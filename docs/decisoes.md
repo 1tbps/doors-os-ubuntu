@@ -39,3 +39,6 @@ Visual
 - Papéis de parede do Doors Debian junto com os do KDE. App de boas-vindas no primeiro login.
 
 Reaproveitar do Doors Debian antigo só o que for compatível com Ubuntu/KDE, e do Guia Ubuntu REDE.SP (artefato) o que não for específico do trabalho.
+- Tela de inicialização (decidido em 20/12/2026, a partir do Zorin num Dell): tema doors-plymouth no módulo two-step, o mesmo do tema "bgrt": no centro o logo do fabricante que a placa-mãe guarda (tabela BGRT do UEFI), no mesmo lugar da BIOS e sem a tela piscar; sem ele (VM, PC montado), a porta do Doors; embaixo o nome Doors OS com o brilho. A Noto Sans vai no initramfs por um gancho do próprio pacote (sem fonte, nenhum texto aparecia).
+- Menu do pendrive com o tema do GRUB do Doors (20/12/2026), que passou a ter o visual dos temas do Ventoy do Doors (sombra à esquerda, sem painel, seleção branca translúcida, ícones na cor da marca): o build copia o doors-grub-tema para /boot/grub/themes da ISO (o GRUB assinado já traz gfxterm, gfxmenu, PNG e JPEG).
+- Verificação do pendrive (20/12/2026): a ISO traz o md5sum.txt e o casper-md5check confere os arquivos a cada boot ao vivo, com a barra de progresso na tela de inicialização (Ctrl+C pula). Os textos dessa tela são do casper e do Plymouth do Ubuntu, em inglês.

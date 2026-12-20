@@ -68,6 +68,8 @@ pkexec
 xdg-user-dirs
 plymouth-theme-breeze
 plymouth-label
+# two-step.so (módulo do tema doors-plymouth, o mesmo do tema bgrt)
+plymouth-theme-spinner
 # Fontes
 fonts-noto-core
 fonts-noto-color-emoji

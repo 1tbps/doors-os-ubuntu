@@ -175,23 +175,36 @@ cp "$CH/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
 cp "$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
 echo "$ROTULO \"${DOORS_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
 cp -r "$CH/usr/share/grub/unicode.pf2" "$IMG/boot/grub/" 2>/dev/null || true
+# menu do pendrive com o tema do Doors (doors-grub-tema), o mesmo do menu do sistema instalado; o
+# GRUB assinado já traz o gfxterm, o gfxmenu e os leitores de PNG e JPEG embutidos
+mkdir -p "$IMG/boot/grub/themes"
+cp -r "$CH/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
 loadfont unicode
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
+if [ -e /boot/grub/themes/doors/theme.txt ]; then
+  for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done
+  insmod gfxterm
+  insmod jpeg
+  insmod png
+  set gfxmode=1920x1080,auto
+  terminal_output gfxterm
+  set theme=/boot/grub/themes/doors/theme.txt
+fi
 
-menuentry "Experimentar ou instalar o $NOME_BONITO" {
+menuentry "Experimentar ou instalar o $NOME_BONITO" --class doors {
   set gfxpayload=keep
   linux  /casper/vmlinuz boot=casper quiet splash locale=pt_BR.UTF-8 keyboard-configuration/layoutcode=br ---
   initrd /casper/initrd
 }
-menuentry "Doors OS (modo de segurança gráfico)" {
+menuentry "Doors OS (modo de segurança gráfico)" --class doors {
   linux  /casper/vmlinuz boot=casper nomodeset locale=pt_BR.UTF-8 keyboard-configuration/layoutcode=br ---
   initrd /casper/initrd
 }
-menuentry "Configurações do firmware (UEFI)" {
+menuentry "Configurações do firmware (UEFI)" --class efi {
   fwsetup
 }
 G
@@ -200,6 +213,10 @@ truncate -s 10M "$W/efiboot.img"
 mkfs.vfat -n DOORS_EFI "$W/efiboot.img" >/dev/null
 mmd -i "$W/efiboot.img" ::/EFI ::/EFI/boot
 mcopy -i "$W/efiboot.img" "$IMG/EFI/boot/bootx64.efi" "$IMG/EFI/boot/mmx64.efi" "$IMG/EFI/boot/grubx64.efi" ::/EFI/boot/
+
+# lista para a verificação do pendrive: a cada boot ao vivo o casper-md5check confere os arquivos e a
+# tela de inicialização mostra a barra de progresso (Ctrl+C pula; fsck.mode=skip no boot também)
+(cd "$IMG" && find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
 
 etapa "9. ISO"
 xorriso -as mkisofs -r -V "${ROTULO:0:32}" -J -joliet-long -l -iso-level 3 \
