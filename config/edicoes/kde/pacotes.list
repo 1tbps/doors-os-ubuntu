@@ -6,6 +6,9 @@ plasma-session-x11
 kwin-x11
 sddm
 sddm-theme-breeze
+# teclado e mouse no Xorg, que é onde a tela de login (SDDM) roda. Precisa estar na lista: o xorgxrdp
+# também "fornece" o xorg-driver-input, e com ele o apt deixa este de fora (login sem teclado nem mouse)
+xserver-xorg-input-libinput
 kwin-wayland
 plasma-nm
 plasma-pa

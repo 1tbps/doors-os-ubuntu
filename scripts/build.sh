@@ -92,6 +92,10 @@ for p in $(lista "$R/config/pacotes/remover.list"); do
   no_chroot dpkg -s "$p" >/dev/null 2>&1 && no_chroot apt-get purge -y "$p" || true
 done
 no_chroot apt-get autoremove -y --purge
+# com Xorg e sem o driver de entrada, a tela de login aparece mas o teclado e o mouse não respondem
+if no_chroot dpkg -s xserver-xorg-core >/dev/null 2>&1 && ! no_chroot dpkg -s xserver-xorg-input-libinput >/dev/null 2>&1; then
+  echo "ERRO: o Xorg entrou sem o xserver-xorg-input-libinput (teclado e mouse não funcionariam no login)" >&2; exit 1
+fi
 # o Chrome cria o próprio arquivo de repositório; fica só o nosso
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
 # Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources).
