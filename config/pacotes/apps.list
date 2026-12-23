@@ -28,6 +28,8 @@ gstreamer1.0-libav
 # Navegadores em .deb: Chrome (Google) e Firefox (Mozilla). O token do certificado não funciona bem no Flatpak.
 google-chrome-stable
 firefox
+# português do Firefox, da Mozilla (o pacote exige a mesma versão do firefox)
+firefox-l10n-pt-br
 # Impressoras e scanners (HP, multifuncionais de rede)
 cups
 hplip

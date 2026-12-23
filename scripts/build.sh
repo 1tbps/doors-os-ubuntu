@@ -186,11 +186,12 @@ cp -r "$CH/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
-if [ "\$lockdown" != y ]; then loadfont unicode; fi
+# vem de dentro do GRUB assinado, por isso vale também com o Secure Boot (sem ela, os acentos viram quadradinhos)
+loadfont unicode
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
 if [ -e /boot/grub/themes/doors/theme.txt ]; then
-  # com o Secure Boot o GRUB recusa as fontes ("prohibited by secure boot policy") e usa a embutida
+  # com o Secure Boot o GRUB recusa as fontes ("prohibited by secure boot policy") e usa a "unicode"
   if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done; fi
   insmod gfxterm
   insmod jpeg
@@ -200,13 +201,14 @@ if [ -e /boot/grub/themes/doors/theme.txt ]; then
   set theme=/boot/grub/themes/doors/theme.txt
 fi
 
+# sem keyboard-configuration/...: o casper trocaria os dois teclados do 0400-teclados por um só
 menuentry "Experimentar ou instalar o $NOME_BONITO" --class doors {
   set gfxpayload=keep
-  linux  /casper/vmlinuz boot=casper quiet splash locale=pt_BR.UTF-8 keyboard-configuration/layoutcode=br ---
+  linux  /casper/vmlinuz boot=casper quiet splash locale=pt_BR.UTF-8 ---
   initrd /casper/initrd
 }
 menuentry "Doors OS (modo de segurança gráfico)" --class doors {
-  linux  /casper/vmlinuz boot=casper nomodeset locale=pt_BR.UTF-8 keyboard-configuration/layoutcode=br ---
+  linux  /casper/vmlinuz boot=casper nomodeset locale=pt_BR.UTF-8 ---
   initrd /casper/initrd
 }
 menuentry "Configurações do firmware (UEFI)" --class efi {
