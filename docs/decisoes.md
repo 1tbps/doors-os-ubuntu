@@ -31,6 +31,7 @@ Instalador (Calamares)
 
 Visual
 - Aparência controlada só pelas Configurações do KDE (sem o Doors Aparência).
+- As frases do instalador citam a área de trabalho (Doors OS KDE Plasma), não a base; vale para todas as versões (Fernando, 23/12/2026).
 - Global Themes completos Doors Claro e Doors Escuro, com transparência regulável (efeitos Transparência e Desfoque, painel translúcido).
 - Janelas com cantos arredondados de 16 px, sem borda colorida (decidido em 09/12/2026) e sem sombra visível; botões redondos estilo macOS (Sierra Breeze Enhanced, com o mesmo raio).
 - Janelas maximizadas e lado a lado com espaço em volta, estilo macOS (script do KWin doors-espaco-janelas); painel sempre flutuante. Chrome com a barra de título do sistema.
