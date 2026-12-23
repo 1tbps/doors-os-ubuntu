@@ -46,7 +46,7 @@ Presentation {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize.width: 1920   // as imagens têm 5120x2880: não ocupar a memória à toa
-            source: "file:///usr/share/wallpapers/" + presentation.papeis[presentation.atual] + "/contents/images/2560x1440.jpg"
+            source: "file:///usr/share/wallpapers/" + presentation.papeis[presentation.atual] + "/contents/images/5120x2880.jpg"
         }
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
