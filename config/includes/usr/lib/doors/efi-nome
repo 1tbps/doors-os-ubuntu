@@ -1,9 +1,9 @@
 #!/bin/sh
 # Doors OS: nome da entrada de boot na placa-mãe com a variante: "Doors OS (Debian)" ou "Doors OS (Ubuntu)".
-# O grub-install grava a entrada como "doors" e o BOOTX64.CSV do shim vem com "debian"/"ubuntu".
+# O grub-install grava a entrada como "doors" (ou "Doors OS") e o BOOTX64.CSV do shim vem com "debian"/"ubuntu".
 # Usa a variante e não a versão: a entrada é gravada uma vez só e a versão muda nas atualizações.
 #
-#   efi-nome          instalação: CSV + troca a entrada "doors" pela com nome (rodado pelo instalador)
+#   efi-nome          instalação: CSV + troca a entrada do grub-install pela com nome (rodado pelo instalador)
 #   efi-nome --csv    só o CSV (rodado depois do apt, porque o grub-install repõe o original)
 #
 # Pode ser rodado de novo à mão: sudo /usr/lib/doors/efi-nome
@@ -41,14 +41,15 @@ disco=$(lsblk -no PKNAME "$dev" | head -n1)
 part=$(cat "/sys/class/block/$(basename "$dev")/partition" 2>/dev/null || true)
 [ -n "$disco" ] && [ -n "$part" ] || { echo "não achei disco/partição de $dev"; exit 0; }
 
-# tira as entradas "doors" e as com o nosso nome (para não duplicar se rodar de novo)
-efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} \(.*\)$/\1\t\2/p' |
-while IFS="$(printf '\t')" read -r num rotulo _; do
-    case "$rotulo" in
-        doors|"$N") efibootmgr -q -b "$num" -B || true ;;
-    esac
-done
+uuid=$(lsblk -no PARTUUID "$dev" | head -n1 | tr 'A-Z' 'a-z')
+[ -n "$uuid" ] || { echo "não achei o identificador da partição $dev"; exit 0; }
 
-# cria a nossa (vai para o primeiro lugar da ordem de boot)
+# as entradas que já abrem o Doors desta partição, com qualquer nome: o grub-install grava "doors" ou,
+# no Ubuntu 26.10, o nome do sistema ("Doors OS"). Um Doors em outro disco fica como está.
+velhas=$(efibootmgr -v | tr 'A-Z' 'a-z' | grep -F "$uuid" | grep -E '\\efi\\doors\\(shim|grub)x64\.efi' \
+  | sed -n 's/^boot\([0-9a-f]\{4\}\).*/\1/p' || true)
+
+# cria a nossa (vai para o primeiro lugar da ordem de boot); só depois saem as velhas
 efibootmgr -q -c -d "/dev/$disco" -p "$part" -L "$N" -l '\EFI\doors\shimx64.efi'
+for num in $velhas; do efibootmgr -q -b "$num" -B || true; done
 efibootmgr | grep -F "$N" || true
