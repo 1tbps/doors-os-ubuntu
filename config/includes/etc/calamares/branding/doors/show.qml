@@ -10,9 +10,9 @@ Presentation {
 
     property var papeis: [
         "DoorsAurora", "DoorsBibliotecadia", "DoorsBibliotecanoite", "DoorsCidadefuturista", "DoorsCidadegotica",
-        "DoorsColina", "DoorsDunas", "DoorsGreenline", "DoorsIlhaflutuante",
+        "DoorsColina", "DoorsDunas", "DoorsGoticadia", "DoorsGreenline", "DoorsIlhaflutuante",
         "DoorsOceano", "DoorsOrla", "DoorsPortaencantada", "DoorsPortalbosque", "DoorsPortalinferno",
-        "DoorsPortalmontanhas", "DoorsTunel"
+        "DoorsPortalmontanhas", "DoorsTeias", "DoorsTrilhos", "DoorsTunel"
     ]
     property var frases: [
         "Bem-vindo ao Doors OS, sobre o Ubuntu.",
@@ -45,6 +45,7 @@ Presentation {
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            sourceSize.width: 1920   // as imagens têm 5120x2880: não ocupar a memória à toa
             source: "file:///usr/share/wallpapers/" + presentation.papeis[presentation.atual] + "/contents/images/2560x1440.jpg"
         }
         Rectangle {
