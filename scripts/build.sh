@@ -186,11 +186,12 @@ cp -r "$CH/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
-loadfont unicode
+if [ "\$lockdown" != y ]; then loadfont unicode; fi
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
 if [ -e /boot/grub/themes/doors/theme.txt ]; then
-  for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done
+  # com o Secure Boot o GRUB recusa as fontes ("prohibited by secure boot policy") e usa a embutida
+  if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done; fi
   insmod gfxterm
   insmod jpeg
   insmod png
