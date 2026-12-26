@@ -1,16 +1,16 @@
-// Configuração padrão do fastfetch no Doors OS (vale para todos os usuários).
+// Configuração padrão do fastfetch no Alpendre OS (vale para todos os usuários).
 // Quem quiser personalizar cria ~/.config/fastfetch/config.jsonc, que tem prioridade.
 // Sem isto o fastfetch mostra o logo do Ubuntu (ID_LIKE).
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
-        // Porta do logo do Doors desenhada com caracteres, como os logos dos outros Linux
+        // Porta do logo do Alpendre desenhada com caracteres, como os logos dos outros Linux
         // (desenhada à mão pelo Fernando). $1 a $4 no arquivo viram as cores abaixo:
         // batente marrom, porta azul, maçaneta dourada e dobradiças cinza.
-        // No Konsole, /usr/local/bin/fastfetch troca por /usr/share/doors/fastfetch/doors.png
+        // No Konsole, /usr/local/bin/fastfetch troca por /usr/share/alpendre/fastfetch/alpendre.png
         // em imagem de verdade (protocolo kitty).
         "type": "file",
-        "source": "/usr/share/doors/fastfetch/doors.txt",
+        "source": "/usr/share/alpendre/fastfetch/alpendre.txt",
         "color": {
             "1": "38;2;150;95;50",
             "2": "38;2;47;134;207",
@@ -29,7 +29,7 @@
     "modules": [
         "title", "separator",
         // O módulo "os" do fastfetch troca o nome para "Kubuntu" (Ubuntu com KDE), até no
-        // pretty-name: aqui o nome vem direto do /etc/os-release (pacote doors-release).
+        // pretty-name: aqui o nome vem direto do /etc/os-release (pacote alpendre-release).
         {
             "type": "command",
             "key": "OS",

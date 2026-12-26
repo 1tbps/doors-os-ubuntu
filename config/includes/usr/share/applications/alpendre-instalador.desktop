@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o Alpendre OS
+Comment=Instala o Alpendre OS neste computador
+Exec=alpendre-instalador
+Icon=calamares
+Terminal=false
+Categories=System;

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Serviços ligados de fábrica (a tela de login e a sessão gráfica vêm do hook da edição)
 set -e
-systemctl enable NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved  avahi-daemon doors-info-maquina-serie doors-senha-ao-vivo 2>/dev/null || true
+systemctl enable NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved  avahi-daemon alpendre-info-maquina-serie alpendre-senha-ao-vivo 2>/dev/null || true
 systemctl set-default graphical.target
 # xrdp na porta 3390 (a 3389 fica para o acesso remoto da área de trabalho); a sessão que ele
 # abre (startwm.sh) é definida pela edição

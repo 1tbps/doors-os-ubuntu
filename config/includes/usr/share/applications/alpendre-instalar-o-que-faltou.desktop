@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Programas opcionais
+Comment=Instala os programas opcionais do Alpendre OS que não foram instalados (NVIDIA, fontes da Microsoft, Corporativo...)
+Exec=alpendre-instalar-o-que-faltou
+Icon=system-software-install
+Categories=System;Settings;

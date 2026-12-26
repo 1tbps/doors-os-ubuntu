@@ -1,0 +1,3 @@
+// Alpendre OS: o grub-install das atualizações repõe o BOOTX64.CSV original ("debian"/"ubuntu");
+// regrava com "Alpendre OS (Debian)" / "Alpendre OS (Ubuntu)". Sem a pasta EFI/alpendre não faz nada.
+DPkg::Post-Invoke { "if [ -x /usr/lib/alpendre/efi-nome ]; then /usr/lib/alpendre/efi-nome --csv || true; fi"; };

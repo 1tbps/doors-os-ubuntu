@@ -63,11 +63,11 @@ xrdp
 # sem o xorgxrdp o xrdp aceita a conexão mas não abre a sessão; o pipewire-module-xrdp leva o som
 xorgxrdp
 pipewire-module-xrdp
-# Doors Digitação (pacote doors-digitacao, do doors-componentes): dependências já no sistema
+# Alpendre Digitação (pacote alpendre-digitacao, do alpendre-componentes): dependências já no sistema
 python3-pyqt6
 python3-pyqt6.qtmultimedia
 fonts-noto-mono
-# Informações do sistema no terminal, com o logo do Doors (/etc/xdg/fastfetch)
+# Informações do sistema no terminal, com o logo do Alpendre (/etc/xdg/fastfetch)
 fastfetch
-# o fastfetch usa o ImageMagick para mostrar a porta do Doors em imagem no Konsole
+# o fastfetch usa o ImageMagick para mostrar a porta do Alpendre em imagem no Konsole
 libmagickcore-7.q16-10

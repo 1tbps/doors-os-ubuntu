@@ -1,0 +1,6 @@
+# Instala os programas escolhidos na tela "Opcionais" (ou deixa pendentes, sem internet)
+---
+type: "job"
+name: "alpendreopcionais"
+interface: "python"
+script: "main.py"

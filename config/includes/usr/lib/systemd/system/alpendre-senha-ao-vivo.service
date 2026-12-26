@@ -1,0 +1,14 @@
+# Sessão ao vivo do Alpendre OS (pendrive): usuário alpendreos com a senha temporária "alpendreos" (nome "Alpendre OS"), nas três
+# distribuições do Alpendre (o casper deixa a senha vazia). Só no pendrive (boot=casper).
+[Unit]
+Description=Alpendre OS: senha temporária da sessão ao vivo
+ConditionKernelCommandLine=boot=casper
+After=live-config.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'getent passwd alpendreos >/dev/null && echo alpendreos:alpendreos | chpasswd'
+
+[Install]
+WantedBy=multi-user.target

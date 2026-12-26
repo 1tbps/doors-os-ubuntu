@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tradução pt_BR do instalador (Calamares) com frases do Doors no lugar das da tradução oficial.
+# Tradução pt_BR do instalador (Calamares) com frases do Alpendre no lugar das da tradução oficial.
 # O Calamares lê /usr/share/calamares/lang/calamares_pt_BR.qm antes da tradução embutida nele,
 # então aqui sai a tradução completa da MESMA versão do Calamares da ISO, só com estas trocas.
 #   scripts/traducao-instalador.sh <URL-do-calamares_pt_BR.ts> <saída.qm>

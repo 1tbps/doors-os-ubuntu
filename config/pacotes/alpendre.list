@@ -1,0 +1,12 @@
+# Componentes do Alpendre OS (repositório alpendre-componentes), instalados do APT do Alpendre
+# (https://1tbps.github.io/alpendre-os-apt/) depois do alpendre-release.
+# Comuns a todas as edições; os de cada edição ficam em config/edicoes/<edição>/alpendre.list.
+alpendre-corporativo
+alpendre-digitacao
+alpendre-etiqueta
+alpendre-oh-my-bash
+alpendre-papeis-de-parede
+alpendre-plymouth
+# ª e º no teclado EUA internacional: Alt da direita + 9 e + 0, como no Mac
+alpendre-teclado
+alpendre-grub-tema

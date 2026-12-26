@@ -1,0 +1,34 @@
+---
+componentName:   alpendre
+# false: título curto "Bem-vindo ao instalador de Alpendre OS ..." (true punha "instalador Calamares para"
+# e o título quebrava em duas linhas)
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,580px
+windowPlacement: center
+strings:
+    productName:         Alpendre OS
+    shortProductName:    Alpendre OS
+    version:             @VERSION@
+    shortVersion:        @VERSION@
+    versionedName:       Alpendre OS @VERSION@
+    shortVersionedName:  Alpendre OS @VERSION@
+    bootloaderEntryName: Alpendre OS
+    productUrl:          https://github.com/1tbps/alpendre-os-ubuntu
+    supportUrl:          https://github.com/1tbps/alpendre-os-ubuntu/issues
+    knownIssuesUrl:      https://github.com/1tbps/alpendre-os-ubuntu/issues
+    releaseNotesUrl:     https://github.com/1tbps/alpendre-os-ubuntu/releases
+sidebar: widget
+navigation: widget
+images:
+    productLogo:         "alpendre-logo.png"
+    productIcon:         "alpendre-logo.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+style:
+   SidebarBackground:    "#162e42"
+   SidebarText:          "#FFFFFF"
+   SidebarTextCurrent:   "#FFB84C"
+   SidebarBackgroundCurrent: "#1e5e8c"
+slideshowAPI: 2

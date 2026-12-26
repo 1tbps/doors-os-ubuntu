@@ -1,5 +1,5 @@
 # Rede de empresa: vem no sistema, desligado até o "Entrar no domínio" ou a "Pasta do scanner"
-# serem usados (pacote doors-corporativo, do doors-componentes)
+# serem usados (pacote alpendre-corporativo, do alpendre-componentes)
 winbind
 libnss-winbind
 libpam-winbind

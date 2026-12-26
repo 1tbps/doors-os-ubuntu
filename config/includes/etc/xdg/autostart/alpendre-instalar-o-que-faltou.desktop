@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Programas opcionais (lembrete)
+Exec=sh -c "sleep 20; alpendre-instalar-o-que-faltou --lembrar"
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

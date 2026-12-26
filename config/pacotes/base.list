@@ -15,7 +15,7 @@ grub-efi-amd64
 grub-theme-breeze
 grub-theme-starfield
 mokutil
-# troca a entrada "doors" da placa-mãe por "Doors OS (Ubuntu)" (/usr/lib/doors/efi-nome)
+# troca a entrada "alpendre" da placa-mãe por "Alpendre OS (Ubuntu)" (/usr/lib/alpendre/efi-nome)
 efibootmgr
 os-prober
 btrfs-progs
@@ -68,7 +68,7 @@ pkexec
 xdg-user-dirs
 plymouth-theme-breeze
 plymouth-label
-# two-step.so (módulo do tema doors-plymouth, o mesmo do tema bgrt)
+# two-step.so (módulo do tema alpendre-plymouth, o mesmo do tema bgrt)
 plymouth-theme-spinner
 # Fontes
 fonts-noto-core

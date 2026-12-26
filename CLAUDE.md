@@ -1,15 +1,15 @@
-# Doors OS: regras para quem mexe neste repositório
+# Alpendre OS: regras para quem mexe neste repositório
 
 - Responder sempre em português.
-- **Toda correção feita aqui deve ser feita também no `doors-os-debian` e no `doors-os-pop`, e vice-versa, no mesmo trabalho.**
-  O `doors-os-pop` (COSMIC, Ubuntu 26.04 + Pop!_OS) tem a sua tabela de diferenças no CLAUDE.md dele: o que é
-  do KDE (tema, doors-kwin-*, Calamares) não se aplica a ele.
+- **Toda correção feita aqui deve ser feita também no `alpendre-os-debian` e no `alpendre-os-pop`, e vice-versa, no mesmo trabalho.**
+  O `alpendre-os-pop` (COSMIC, Ubuntu 26.04 + Pop!_OS) tem a sua tabela de diferenças no CLAUDE.md dele: o que é
+  do KDE (tema, alpendre-kwin-*, Calamares) não se aplica a ele.
   - Se a correção é de um componente comum (Digitação, etiqueta, tema, papéis de parede, Corporativo...),
-    ela vai para o `doors-componentes`, que serve a todas as distribuições de uma vez.
-  - Se é da distribuição (config/, scripts/, packages/doors-release), aplique nas duas, respeitando as
+    ela vai para o `alpendre-componentes`, que serve a todas as distribuições de uma vez.
+  - Se é da distribuição (config/, scripts/, packages/alpendre-release), aplique nas duas, respeitando as
     diferenças de base:
 
-    | Ubuntu (`doors-os-ubuntu`) | Debian (`doors-os-debian`) |
+    | Ubuntu (`alpendre-os-ubuntu`) | Debian (`alpendre-os-debian`) |
     |---|---|
     | casper: `/casper`, `boot=casper`, `/cdrom` | live-boot: `/live`, `boot=live`, `/run/live/medium` |
     | `UBUNTU_VERSION`, `UBUNTU_SUITE` (stonking) | `DEBIAN_VERSION`, `DEBIAN_SUITE` (forky) |

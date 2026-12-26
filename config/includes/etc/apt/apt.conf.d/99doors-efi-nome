@@ -1,3 +1,0 @@
-// Doors OS: o grub-install das atualizações repõe o BOOTX64.CSV original ("debian"/"ubuntu");
-// regrava com "Doors OS (Debian)" / "Doors OS (Ubuntu)". Sem a pasta EFI/doors não faz nada.
-DPkg::Post-Invoke { "if [ -x /usr/lib/doors/efi-nome ]; then /usr/lib/doors/efi-nome --csv || true; fi"; };

@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# Gera a ISO do Doors OS base Ubuntu. Roda DENTRO do container de build
+# Gera a ISO do Alpendre OS base Ubuntu. Roda DENTRO do container de build
 # (scripts/builder.sh no Mac, ou o GitHub Actions). Só UEFI, com Secure Boot.
 #
 #   scripts/build.sh [edição]   edição = uma pasta de config/edicoes (padrão: kde)
 #
 # O que é comum a todas as edições fica em config/pacotes, config/includes e config/hooks;
-# o de cada área de trabalho, em config/edicoes/<edição> (pacotes.list, doors.list,
-# doors-se-houver.list, includes/ e hooks/, todos opcionais, e edicao.env).
+# o de cada área de trabalho, em config/edicoes/<edição> (pacotes.list, alpendre.list,
+# alpendre-se-houver.list, includes/ e hooks/, todos opcionais, e edicao.env).
 #
-#   /doors/repo   este repositório
-#   /doors/build  pasta de trabalho (apagada a cada build)
-#   /doors/isos   onde a ISO fica pronta
+#   /alpendre/repo   este repositório
+#   /alpendre/build  pasta de trabalho (apagada a cada build)
+#   /alpendre/isos   onde a ISO fica pronta
 set -euo pipefail
-R=${DOORS_REPO:-/doors/repo}; . "$R/config/doors.env"
-EDICAO=${1:-${DOORS_EDICAO:-kde}}; E=$R/config/edicoes/$EDICAO
+R=${ALPENDRE_REPO:-/alpendre/repo}; . "$R/config/alpendre.env"
+EDICAO=${1:-${ALPENDRE_EDICAO:-kde}}; E=$R/config/edicoes/$EDICAO
 [ -f "$E/edicao.env" ] || { echo "edição desconhecida: $EDICAO (veja config/edicoes)" >&2; exit 1; }
 . "$E/edicao.env"
-W=${DOORS_WORK:-/doors/build}; CH=$W/chroot; IMG=$W/iso; OUT=${DOORS_OUT:-/doors/isos}
-NOME="doors-os-${DOORS_VERSION//\~/-}-$EDICAO-amd64"
-BASE=${DOORS_VERSION%%~*}; DEV=""
-case "$DOORS_VERSION" in *~dev*) DEV=" dev ${DOORS_VERSION##*~dev}" ;; esac
-NOME_BONITO="Doors OS $BASE $DOORS_CODENAME$DEV"        # ex.: Doors OS 26.10 Arco dev 1
-ROTULO="Doors OS $BASE $DOORS_CODENAME"
+W=${ALPENDRE_WORK:-/alpendre/build}; CH=$W/chroot; IMG=$W/iso; OUT=${ALPENDRE_OUT:-/alpendre/isos}
+NOME="alpendre-os-${ALPENDRE_VERSION//\~/-}-$EDICAO-amd64"
+BASE=${ALPENDRE_VERSION%%~*}; DEV=""
+case "$ALPENDRE_VERSION" in *~dev*) DEV=" dev ${ALPENDRE_VERSION##*~dev}" ;; esac
+NOME_BONITO="Alpendre OS $BASE $ALPENDRE_CODENAME$DEV"        # ex.: Alpendre OS 26.10 Arco dev 1
+ROTULO="Alpendre OS $BASE $ALPENDRE_CODENAME"
 
 etapa() { echo; echo "=== $(date +%H:%M:%S) $* ==="; }
 no_chroot() { chroot "$CH" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
@@ -61,7 +61,7 @@ trap desmontar EXIT
 cp /etc/resolv.conf "$CH/etc/resolv.conf" 2>/dev/null || echo "nameserver 1.1.1.1" > "$CH/etc/resolv.conf"
 # nenhum serviço sobe dentro do chroot durante o build
 printf '#!/bin/sh\nexit 101\n' > "$CH/usr/sbin/policy-rc.d"; chmod +x "$CH/usr/sbin/policy-rc.d"
-echo "doors" > "$CH/etc/hostname"
+echo "alpendre" > "$CH/etc/hostname"
 
 etapa "2. Repositórios extras (Sublime, Chrome, Firefox) e bloqueio do Snap"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/etc/apt/." "$CH/etc/apt/"
@@ -98,43 +98,43 @@ if no_chroot dpkg -s xserver-xorg-core >/dev/null 2>&1 && ! no_chroot dpkg -s xs
 fi
 # o Chrome cria o próprio arquivo de repositório; fica só o nosso
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
-# Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources).
-# Com ele instalado, os componentes do Doors vêm do APT do Doors, como nas máquinas instaladas.
-deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/doors-debs")
-no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+# Identificação do Alpendre OS (os-release, issue) e repositório de atualizações (chave + alpendre.sources).
+# Com ele instalado, os componentes do Alpendre vêm do APT do Alpendre, como nas máquinas instaladas.
+deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/alpendre-debs")
+no_chroot dpkg -i "/tmp/alpendre-debs/$(basename "$deb")"
 no_chroot apt-get update
-# Componentes do Doors (repositório doors-componentes: Digitação, etiqueta, tema, papéis de parede...).
+# Componentes do Alpendre (repositório alpendre-componentes: Digitação, etiqueta, tema, papéis de parede...).
 # Digitação e Corporativo vêm instalados; o instalador remove se a pessoa desmarcar nos Opcionais.
-no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/doors.list" "$E/doors.list")
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/alpendre.list" "$E/alpendre.list")
 # Componentes da edição que podem ainda não estar publicados para esta versão (na KDE, os
-# doors-kwin-*, que dependem da versão exata do KWin): sem eles a ISO sai, com aviso no log.
-# Para tê-los: Actions > Publicar componentes no doors-componentes, e monte de novo.
-for p in $(lista "$E/doors-se-houver.list"); do
+# alpendre-kwin-*, que dependem da versão exata do KWin): sem eles a ISO sai, com aviso no log.
+# Para tê-los: Actions > Publicar componentes no alpendre-componentes, e monte de novo.
+for p in $(lista "$E/alpendre-se-houver.list"); do
   no_chroot apt-get install -y --no-install-recommends "$p" \
     || echo "AVISO: $p não está publicado para esta versão (ISO sai sem ele)" >&2
 done
-# Para testar componentes ainda não publicados: DOORS_DEBS_EXTRA=<pasta com .deb gerados pelo
-# scripts/empacotar.sh do doors-componentes>. Entram por cima dos do APT.
-if [ -n "${DOORS_DEBS_EXTRA:-}" ]; then
-  mkdir -p "$CH/tmp/doors-extra"; cp "$DOORS_DEBS_EXTRA"/*.deb "$CH/tmp/doors-extra/"
-  no_chroot sh -c 'apt-get install -y --allow-downgrades /tmp/doors-extra/*.deb'
+# Para testar componentes ainda não publicados: ALPENDRE_DEBS_EXTRA=<pasta com .deb gerados pelo
+# scripts/empacotar.sh do alpendre-componentes>. Entram por cima dos do APT.
+if [ -n "${ALPENDRE_DEBS_EXTRA:-}" ]; then
+  mkdir -p "$CH/tmp/alpendre-extra"; cp "$ALPENDRE_DEBS_EXTRA"/*.deb "$CH/tmp/alpendre-extra/"
+  no_chroot sh -c 'apt-get install -y --allow-downgrades /tmp/alpendre-extra/*.deb'
 fi
-# Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
+# Cópia do Alpendre Digitação e do Corporativo: quem desmarcar na instalação consegue
 # instalar depois pelo "Programas opcionais", mesmo sem internet.
-mkdir -p "$CH/var/lib/doors/pacotes"
-no_chroot sh -c 'cd /var/lib/doors/pacotes && apt-get download doors-digitacao doors-corporativo'
-for p in doors-digitacao doors-corporativo; do   # a versão de teste, se houver, no lugar da do APT
-  if ls "$CH"/tmp/doors-extra/"$p"_*.deb >/dev/null 2>&1; then
-    rm -f "$CH"/var/lib/doors/pacotes/"$p"_*.deb; cp "$CH"/tmp/doors-extra/"$p"_*.deb "$CH/var/lib/doors/pacotes/"
+mkdir -p "$CH/var/lib/alpendre/pacotes"
+no_chroot sh -c 'cd /var/lib/alpendre/pacotes && apt-get download alpendre-digitacao alpendre-corporativo'
+for p in alpendre-digitacao alpendre-corporativo; do   # a versão de teste, se houver, no lugar da do APT
+  if ls "$CH"/tmp/alpendre-extra/"$p"_*.deb >/dev/null 2>&1; then
+    rm -f "$CH"/var/lib/alpendre/pacotes/"$p"_*.deb; cp "$CH"/tmp/alpendre-extra/"$p"_*.deb "$CH/var/lib/alpendre/pacotes/"
   fi
 done
-rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
+rm -rf "$CH/tmp/alpendre-debs" "$CH/tmp/alpendre-extra"
 
-etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
+etapa "4. Arquivos do Alpendre (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
 [ -d "$E/includes" ] && cp -r --preserve=mode,timestamps,links "$E/includes/." "$CH/"   # os da edição por cima
-sed -i "s/@VERSION@/$BASE $DOORS_CODENAME$DEV/g" "$CH/etc/calamares/branding/doors/branding.desc"
-# Tradução pt_BR do instalador com as frases do Doors ("Bem-vindo ao instalador do...", "Este
+sed -i "s/@VERSION@/$BASE $ALPENDRE_CODENAME$DEV/g" "$CH/etc/calamares/branding/alpendre/branding.desc"
+# Tradução pt_BR do instalador com as frases do Alpendre ("Bem-vindo ao instalador do...", "Este
 # programa vai fazer algumas perguntas..."), a partir da tradução da mesma versão do Calamares
 # (do Calamares no GitHub: a versão do Ubuntu só muda o empacotamento). Se falhar, a ISO sai
 # com a tradução oficial.
@@ -151,7 +151,7 @@ for h in "$R"/config/hooks/*.chroot "$E"/hooks/*.chroot; do   # comuns, depois o
 done
 
 etapa "6. Identificação do sistema"
-# Fica no pacote doors-release (etapa 3): ele desvia o os-release e o issue do base-files,
+# Fica no pacote alpendre-release (etapa 3): ele desvia o os-release e o issue do base-files,
 # então as atualizações do Ubuntu não devolvem o nome "Ubuntu".
 grep PRETTY_NAME "$CH/usr/lib/os-release"
 
@@ -177,12 +177,12 @@ cp "$shim" "$IMG/EFI/boot/bootx64.efi"
 cp "$CH/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
 # gcdx64 = GRUB assinado do Ubuntu para CD/pendrive: acha o disco pelo /.disk/info e lê /boot/grub/grub.cfg
 cp "$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
-echo "$ROTULO \"${DOORS_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
+echo "$ROTULO \"${ALPENDRE_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
 cp -r "$CH/usr/share/grub/unicode.pf2" "$IMG/boot/grub/" 2>/dev/null || true
-# menu do pendrive com o tema do Doors (doors-grub-tema), o mesmo do menu do sistema instalado; o
+# menu do pendrive com o tema do Alpendre (alpendre-grub-tema), o mesmo do menu do sistema instalado; o
 # GRUB assinado já traz o gfxterm, o gfxmenu e os leitores de PNG e JPEG embutidos
 mkdir -p "$IMG/boot/grub/themes"
-cp -r "$CH/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
+cp -r "$CH/usr/share/grub/themes/alpendre" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
@@ -190,24 +190,24 @@ set default=0
 loadfont unicode
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
-if [ -e /boot/grub/themes/doors/theme.txt ]; then
+if [ -e /boot/grub/themes/alpendre/theme.txt ]; then
   # com o Secure Boot o GRUB recusa as fontes ("prohibited by secure boot policy") e usa a "unicode"
-  if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done; fi
+  if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/alpendre/*.pf2; do loadfont \$f; done; fi
   insmod gfxterm
   insmod jpeg
   insmod png
   set gfxmode=1920x1080,auto
   terminal_output gfxterm
-  set theme=/boot/grub/themes/doors/theme.txt
+  set theme=/boot/grub/themes/alpendre/theme.txt
 fi
 
 # sem keyboard-configuration/...: o casper trocaria os dois teclados do 0400-teclados por um só
-menuentry "Experimentar ou instalar o $NOME_BONITO" --class doors {
+menuentry "Experimentar ou instalar o $NOME_BONITO" --class alpendre {
   set gfxpayload=keep
   linux  /casper/vmlinuz boot=casper quiet splash locale=pt_BR.UTF-8 ---
   initrd /casper/initrd
 }
-menuentry "Doors OS (modo de segurança gráfico)" --class doors {
+menuentry "Alpendre OS (modo de segurança gráfico)" --class alpendre {
   linux  /casper/vmlinuz boot=casper nomodeset locale=pt_BR.UTF-8 ---
   initrd /casper/initrd
 }
@@ -217,7 +217,7 @@ menuentry "Configurações do firmware (UEFI)" --class efi {
 G
 # imagem FAT da partição EFI do pendrive
 truncate -s 10M "$W/efiboot.img"
-mkfs.vfat -n DOORS_EFI "$W/efiboot.img" >/dev/null
+mkfs.vfat -n ALPENDRE_EFI "$W/efiboot.img" >/dev/null
 mmd -i "$W/efiboot.img" ::/EFI ::/EFI/boot
 mcopy -i "$W/efiboot.img" "$IMG/EFI/boot/bootx64.efi" "$IMG/EFI/boot/mmx64.efi" "$IMG/EFI/boot/grubx64.efi" ::/EFI/boot/
 

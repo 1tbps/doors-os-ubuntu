@@ -1,0 +1,7 @@
+# Repositório de atualizações do Alpendre OS (pacotes próprios: identificação, tema, ícones, apps).
+# Os demais pacotes vêm dos repositórios oficiais do Ubuntu.
+Types: deb
+URIs: @ALPENDRE_APT_URL@
+Suites: @UBUNTU_SUITE@
+Components: main
+Signed-By: /usr/share/keyrings/alpendre-archive-keyring.pgp
