@@ -10,7 +10,7 @@ Presentation {
 
     property var papeis: [
         "AlpendreAurora", "AlpendreBibliotecadia", "AlpendreBibliotecanoite", "AlpendreCidadefuturista", "AlpendreCidadegotica",
-        "AlpendreColina", "AlpendreDunas", "AlpendreGoticadia", "AlpendreGreenline", "AlpendreIlhaflutuante",
+        "AlpendreColina", "AlpendreDunas", "AlpendreGoticadia", "AlpendreIlhaflutuante",
         "AlpendreOceano", "AlpendreOrla", "AlpendrePortaencantada", "AlpendrePortalbosque", "AlpendrePortalinferno",
         "AlpendrePortalmontanhas", "AlpendreTeias", "AlpendreTrilhos", "AlpendreTunel"
     ]
