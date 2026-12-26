@@ -217,7 +217,7 @@ menuentry "Configurações do firmware (UEFI)" --class efi {
 G
 # imagem FAT da partição EFI do pendrive
 truncate -s 10M "$W/efiboot.img"
-mkfs.vfat -n ALPENDRE_EFI "$W/efiboot.img" >/dev/null
+mkfs.vfat -n ALPENDRE "$W/efiboot.img" >/dev/null
 mmd -i "$W/efiboot.img" ::/EFI ::/EFI/boot
 mcopy -i "$W/efiboot.img" "$IMG/EFI/boot/bootx64.efi" "$IMG/EFI/boot/mmx64.efi" "$IMG/EFI/boot/grubx64.efi" ::/EFI/boot/
 
